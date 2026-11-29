@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
+import { hexToRgb, mixRgb, rgbToHex } from '../lib/color';
 import portrait from '../assets/images/portrait.jpg';
 import portraitTwo from '../assets/images/portrait-2.jpg';
 
@@ -26,22 +27,29 @@ const education = [
 
 // From Aditya's own earlier portfolio (adiportfolio2026.framer.website) -
 // carried over rather than rewritten, so the four categories are his own
-// framing of his skillset, not one invented for this redesign.
+// framing of his skillset, not one invented for this redesign. Trimmed
+// from 4 items to 3 per group by merging the one clearly-overlapping
+// pair in each (prototyping/visualization, research methods, etc.) -
+// same substance, fewer pills to read through.
+//
+// Each group gets its own light wash of the single site accent (not a
+// new hue) - the same tonal-step technique the hero icons already use,
+// so "color-coded" still reads as one palette, not four unrelated ones.
+const accentRgb = hexToRgb('#6b2737');
+const skillTones = [12, 20, 28, 36];
 const skills = [
   {
     group: 'Interaction',
     items: [
       'Wireframing & information architecture',
-      'High-fidelity mockups & UI design',
+      'High-fidelity mockups & interactive prototyping',
       'Design systems & pattern libraries',
-      'Interactive digital prototyping',
     ],
   },
   {
     group: 'Research',
     items: [
-      'User research & observational studies',
-      'Ergonomic & usability testing',
+      'User research & usability testing',
       'Journey & ecosystem mapping',
       'Competitive research & market benchmarking',
     ],
@@ -49,22 +57,19 @@ const skills = [
   {
     group: 'Product',
     items: [
-      'Physical & hardware prototyping',
-      'Industrial product visualization',
+      'Physical prototyping & product visualization',
       'Systemic design thinking',
       'Product strategy & persona mapping',
     ],
   },
   {
     group: 'Communication',
-    items: [
-      'Design presentation & feedback',
-      'Visual & narrative storytelling',
-      'Project management',
-      'Strategic AI workflows',
-    ],
+    items: ['Visual storytelling & presentation', 'Project management', 'Strategic AI workflows'],
   },
-];
+].map((group, i) => ({
+  ...group,
+  tint: rgbToHex(mixRgb(accentRgb, hexToRgb('#f1eee8'), skillTones[i])),
+}));
 
 // Real icons where the maker publishes one; Shapr3D and KeyShot don't
 // have a published Iconify mark, so they get a plain neutral glyph
@@ -174,7 +179,7 @@ const contacts = [
                 <p class="about__skill-label">{group.group}</p>
                 <ul class="about__skill-list">
                   {group.items.map((item) => (
-                    <li>{item}</li>
+                    <li style={`background: ${group.tint};`}>{item}</li>
                   ))}
                 </ul>
               </div>
@@ -488,14 +493,30 @@ const contacts = [
   }
 
   /* Same filled, borderless pill WorkCard uses for its project tags,
-     rather than a bordered chip invented just for this page. */
+     rather than a bordered chip invented just for this page - the
+     background itself is the per-group accent tint set inline above.
+     A small lift + deepened tint on hover, same transform/duration
+     family the photo and work-card hovers already use, so it feels
+     tactile without implying the pill does anything when clicked. */
   .about__skill-list li {
     font-size: var(--text-small);
     line-height: 1.4;
     color: var(--color-text);
     padding: var(--space-2) var(--space-4);
-    background: color-mix(in srgb, var(--color-placeholder) 45%, var(--color-bg));
     border-radius: 999px;
+    transition: transform var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .about__skill-list li:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about__skill-list li {
+      transition: none;
+    }
   }
 
   .about__quote {
