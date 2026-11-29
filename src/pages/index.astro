@@ -178,7 +178,35 @@ const heroLines = heroLineWords.map((line) =>
         ))}
       </h1>
     </div>
+    <span class="hero__scroll-cue" aria-hidden="true" data-scroll-cue>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4 V19 M5 13 L12 20 L19 13" />
+      </svg>
+    </span>
   </section>
+
+  <script>
+    // Fades once the visitor has started scrolling at all - its job is
+    // just to signal there's more below on first paint, not to linger
+    // as a persistent "back to the hero" marker once they're past it.
+    document.addEventListener('astro:page-load', () => {
+      const cue = document.querySelector<HTMLElement>('[data-scroll-cue]');
+      if (!cue) return;
+
+      const win = window as unknown as { __heroScrollCueHandler?: () => void };
+      if (win.__heroScrollCueHandler) {
+        window.removeEventListener('scroll', win.__heroScrollCueHandler);
+      }
+
+      const onScroll = () => {
+        cue.classList.toggle('is-hidden', window.scrollY > 24);
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      win.__heroScrollCueHandler = onScroll;
+      onScroll();
+    });
+  </script>
 
   <section class="section wrapper works" aria-labelledby="selected-works-heading">
     <div class="works__header">
@@ -201,12 +229,54 @@ const heroLines = heroLineWords.map((line) =>
     margin-top: var(--space-6);
     display: flex;
     justify-content: center;
+    position: relative;
   }
 
   .hero__text {
     min-width: 0;
     max-width: 44rem;
     text-align: center;
+  }
+
+  /* A quiet nudge that there's more below the fold on first paint - the
+     hero now floats mid-screen with nothing else in view, so without
+     this the page can read as if it ends there. Fades out as soon as
+     the visitor scrolls at all, rather than lingering once its job is
+     done. */
+  .hero__scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-5);
+    transform: translateX(-50%);
+    color: var(--color-muted);
+    opacity: 0.6;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .hero__scroll-cue.is-hidden {
+    opacity: 0;
+  }
+
+  .hero__scroll-cue svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    animation: hero-scroll-cue-bob 1.8s ease-in-out infinite;
+  }
+
+  @keyframes hero-scroll-cue-bob {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__scroll-cue svg {
+      animation: none;
+    }
   }
 
   .hero__headline {
