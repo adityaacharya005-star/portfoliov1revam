@@ -153,7 +153,8 @@ const contacts = [
         </div>
 
         <blockquote class="about__quote" data-quote>
-          <p>“Every great design begins with an even better story.”</p>
+          <span class="about__quote-mark" aria-hidden="true">“</span>
+          <p>Every great design begins with an even better story.</p>
           <cite>Lorinda Mamo</cite>
         </blockquote>
       </div>
@@ -329,6 +330,10 @@ const contacts = [
     padding-top: 0;
   }
 
+  .about__row:last-child {
+    border-bottom: none;
+  }
+
   .about__row-main {
     font-size: var(--text-body);
     color: var(--color-text);
@@ -383,9 +388,25 @@ const contacts = [
   }
 
   .about__quote {
+    position: relative;
     margin: var(--space-7) 0 0;
-    padding-left: var(--space-5);
-    border-left: 2px solid var(--color-border);
+    padding-left: var(--space-6);
+  }
+
+  /* A big serif mark in the same display face the hero's and this
+     page's own headings use, rather than the plain blockquote rule
+     this page had before - the one element here that carried none of
+     the site's own type personality. */
+  .about__quote-mark {
+    position: absolute;
+    left: -0.05em;
+    top: -0.3em;
+    font-family: var(--font-serif);
+    font-size: 3.5rem;
+    font-style: normal;
+    line-height: 1;
+    color: var(--color-accent);
+    opacity: 0.35;
   }
 
   .about__quote p {
