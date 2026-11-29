@@ -65,7 +65,19 @@ const skills = [
   },
 ];
 
-const tools = ['Framer', 'Figma', 'Photoshop', 'Illustrator', 'Shapr3D', 'Fusion 360', 'KeyShot', 'Gemini'];
+// Real icons where the maker publishes one; Shapr3D and KeyShot don't
+// have a published Iconify mark, so they get a plain neutral glyph
+// instead of a drawn stand-in for a logo that doesn't exist.
+const tools = [
+  { name: 'Framer', icon: '/icons/tools/framer.svg' },
+  { name: 'Figma', icon: '/icons/tools/figma.svg' },
+  { name: 'Photoshop', icon: '/icons/tools/photoshop.svg' },
+  { name: 'Illustrator', icon: '/icons/tools/illustrator.svg' },
+  { name: 'Shapr3D', icon: '/icons/tools/shapr3d.svg' },
+  { name: 'Fusion 360', icon: '/icons/tools/fusion360.svg' },
+  { name: 'KeyShot', icon: '/icons/tools/keyshot.svg' },
+  { name: 'Gemini', icon: '/icons/tools/gemini.svg' },
+];
 
 const contacts = [
   { label: 'Email', value: site.email, href: `mailto:${site.email}` },
@@ -175,7 +187,10 @@ const contacts = [
           <p class="about__eyebrow">Tools</p>
           <ul class="about__tools">
             {tools.map((tool) => (
-              <li>{tool}</li>
+              <li>
+                <img src={tool.icon} alt="" class="about__tool-icon" />
+                {tool.name}
+              </li>
             ))}
           </ul>
         </div>
@@ -303,35 +318,36 @@ const contacts = [
   .about__skills {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-6) var(--space-6);
+    gap: var(--space-8) var(--space-7);
   }
 
   .about__skill-label {
     font-size: var(--text-body);
     font-weight: 600;
     color: var(--color-accent);
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--space-4);
   }
 
   /* Tag-style, like .about__tools, rather than a dense vertical list -
-     16 phrases read as a wall of text as plain lines; as chips they
-     sort into scannable clusters instead. */
+     16 phrases read as a wall of text as plain lines; as chips, with
+     room to breathe between them, they sort into scannable clusters
+     instead. */
   .about__skill-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-3);
   }
 
   /* Same filled, borderless pill WorkCard uses for its project tags,
      rather than a bordered chip invented just for this page. */
   .about__skill-list li {
     font-size: var(--text-small);
-    line-height: 1.3;
+    line-height: 1.4;
     color: var(--color-text);
-    padding: var(--space-1) var(--space-3);
+    padding: var(--space-2) var(--space-4);
     background: color-mix(in srgb, var(--color-placeholder) 45%, var(--color-bg));
     border-radius: 999px;
   }
@@ -480,11 +496,20 @@ const contacts = [
   }
 
   .about__tools li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     font-size: var(--text-small);
     color: var(--color-text);
     padding: var(--space-2) var(--space-4);
     background: color-mix(in srgb, var(--color-placeholder) 45%, var(--color-bg));
     border-radius: 999px;
+  }
+
+  .about__tool-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
   }
 
   @media (max-width: 768px) {
