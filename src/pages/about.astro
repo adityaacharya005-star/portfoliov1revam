@@ -278,19 +278,21 @@ const contacts = [
     position: relative;
   }
 
-  /* Heading and photo share one row, both columns below start together
-     right after it - matching the reference's own rhythm, rather than
-     letting Bio escape early while Info waits for a much taller photo
-     to clear (which left the two columns starting at different lines,
-     reading as unplanned instead of a deliberate grid). Keeping the
-     photo close in size to the heading's own row height is what keeps
-     that shared start line from being mostly empty air. */
+  /* Heading and photo share one row, both columns below still start
+     together right after it - the row's own height is set by the
+     taller photo stack either way, so align-items only moves the
+     heading within that height, it doesn't change where Bio/Info
+     start. Bottom-aligning the heading against the photos (rather than
+     top-aligning both) is the reference's own rhythm: the whitespace
+     collects above the heading instead of below it, so the heading
+     sits low, flush with the photos' own bottom edge, and the columns
+     begin close behind it instead of a wide gap of empty air first. */
   .about__intro {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: var(--space-6);
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-7);
   }
 
   .about__heading {
@@ -783,6 +785,7 @@ const contacts = [
   @media (max-width: 480px) {
     .about__intro {
       flex-direction: column;
+      align-items: flex-start;
     }
 
     .about__photos {
