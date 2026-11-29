@@ -54,29 +54,39 @@ const heroIcon = (icon: HeroIconKind): HeroIconWord => {
   };
 };
 
+// Each icon now sits at the end of its line, after a complete phrase,
+// rather than wedged between two tightly-bound words ("experience
+// [icon] designer", "roots [icon] in product") - those mid-collocation
+// placements were the actual readability problem, not the icons
+// existing at all. The line breaks double as the sentence's natural
+// pauses, so the icon reads as a beat between clauses, not an
+// interruption mid-phrase.
+//
+// The copy itself also leads with "product designer" now, matching
+// the title used on every case study and the About page, rather than
+// "experience designer" - a title this site doesn't actually use
+// anywhere else.
 const heroLineWords: HeroWord[][] = [
   [
     { type: 'text', text: "Hi," },
     { type: 'text', text: "it's" },
+    { type: 'text', text: 'Aditya,', variant: 'em' },
     heroIcon('coffee'),
-    { type: 'text', text: 'Aditya', variant: 'em' },
   ],
   [
-    { type: 'text', text: 'an' },
-    { type: 'text', text: 'experience' },
-    heroIcon('football'),
+    { type: 'text', text: 'a' },
+    { type: 'text', text: 'product' },
     { type: 'text', text: 'designer' },
+    heroIcon('football'),
   ],
   [
     { type: 'text', text: 'with' },
     { type: 'text', text: 'roots' },
-    heroIcon('film'),
     { type: 'text', text: 'in' },
-    { type: 'text', text: 'product' },
+    { type: 'text', text: 'UI/UX' },
+    heroIcon('film'),
   ],
   [
-    { type: 'text', text: 'and' },
-    { type: 'text', text: 'UI/UX' },
     { type: 'text', text: 'who', variant: 'muted' },
     { type: 'text', text: 'builds', variant: 'muted' },
     heroIcon('controller'),
