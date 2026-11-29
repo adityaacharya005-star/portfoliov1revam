@@ -1663,7 +1663,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     align-self: start;
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: var(--text-quote);
+    font-size: 1.25rem;
     line-height: 1.35;
     color: var(--color-text);
     max-width: none;
@@ -2309,7 +2309,11 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
 
   .case-study__body :global(.persona-name) {
     font-family: var(--font-serif);
-    font-size: var(--text-h3);
+    /* Sized to the tightest case: the 2-up grid's own column at the
+       ~1024px tablet breakpoint (180px sidebar + tablet padding), not
+       the roomier 1440px desktop one - a name that wraps to two lines
+       leaves a gap below it before the (fixed-height) illustration. */
+    font-size: 1.125rem;
     font-weight: 700;
     color: var(--color-text);
     line-height: var(--leading-tight);
@@ -2317,6 +2321,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
   }
 
   .case-study__body :global(.persona-role) {
+    font-size: var(--text-caption);
     font-weight: 600;
     color: var(--case-accent-text);
     margin: var(--space-1) 0 var(--space-5);
