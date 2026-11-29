@@ -80,6 +80,10 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
         </span>
         <svg class="header__resume-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
       </a>
+      <span class="header__status">
+        <span class="header__status-dot" aria-hidden="true"></span>
+        Open to work
+      </span>
     </nav>
   </div>
 </header>
@@ -327,6 +331,52 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     margin-left: 4px;
     vertical-align: middle;
     filter: url(#sketch-wobble-small);
+  }
+
+  /* A status, not a link - muted text and no underline/hover treatment
+     of its own, so it doesn't read as a fifth nav item. The dot reuses
+     NeoOS's own green from the work grid rather than introducing a new
+     color just for "available," and breathes gently at rest the way a
+     live status indicator should - the one ambient (non-hover) motion
+     in the header, kept small and slow enough to sit quietly beside the
+     static nav around it. */
+  .header__status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-micro);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .header__status-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #2e9e6b;
+    animation: header-status-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes header-status-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header__status-dot {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .header__status {
+      display: none;
+    }
   }
 
   @media (max-width: 480px) {

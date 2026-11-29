@@ -192,10 +192,6 @@ const contacts = [
       <div class="about__col about__col--side">
         <div class="about__block">
           <p class="about__eyebrow">Info</p>
-          <p class="about__info-lead">
-            Open to full-time roles, freelance product design work, or just talking through a
-            design problem.
-          </p>
           <ul class="about__contacts">
             {contacts.map((contact) => (
               <li>
@@ -629,13 +625,6 @@ const contacts = [
     transform: translateY(0);
     transition: opacity 500ms var(--ease-standard) 550ms,
       transform 500ms var(--ease-standard) 550ms;
-  }
-
-  .about__info-lead {
-    font-size: var(--text-caption);
-    color: var(--color-muted);
-    margin-bottom: var(--space-5);
-    max-width: 38ch;
   }
 
   .about__contacts li {
