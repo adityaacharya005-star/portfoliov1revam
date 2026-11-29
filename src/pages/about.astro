@@ -187,12 +187,6 @@ const contacts = [
             ))}
           </div>
         </div>
-
-        <blockquote class="about__quote" data-quote>
-          <span class="about__quote-mark" aria-hidden="true">“</span>
-          <p>Every great design begins with an even better story.</p>
-          <cite>Lorinda Mamo</cite>
-        </blockquote>
       </div>
 
       <div class="about__col about__col--side">
@@ -237,6 +231,14 @@ const contacts = [
           </ul>
         </div>
       </div>
+    </div>
+
+    <div class="about__quote-wrap">
+      <blockquote class="about__quote" data-quote>
+        <span class="about__quote-mark" aria-hidden="true">“</span>
+        <p>Every great design begins with an even better story.</p>
+        <cite>Lorinda Mamo</cite>
+      </blockquote>
     </div>
   </section>
 
@@ -526,26 +528,38 @@ const contacts = [
     }
   }
 
+  /* Pulled out of the Bio column and given its own centered beat between
+     the two-column content and the footer - rather than sitting as just
+     another block in a list of blocks, it now reads as a small found
+     moment on the way out of the page, the same way a closing line does
+     on the site's other pages. */
+  .about__quote-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-10);
+    padding: 0 var(--space-6);
+  }
+
   .about__quote {
     position: relative;
-    margin: var(--space-7) 0 0;
-    padding-left: var(--space-6);
+    max-width: 38ch;
+    text-align: center;
   }
 
   /* A big serif mark in the same display face the hero's and this
      page's own headings use, rather than the plain blockquote rule
      this page had before - the one element here that carried none of
-     the site's own type personality. */
+     the site's own type personality. Centered above the line now that
+     the quote stands on its own, instead of hanging off its left edge. */
   .about__quote-mark {
-    position: absolute;
-    left: -0.05em;
-    top: -0.3em;
+    display: block;
     font-family: var(--font-serif);
     font-size: 3.5rem;
     font-style: normal;
     line-height: 1;
     color: var(--color-accent);
     opacity: 0.35;
+    margin-bottom: var(--space-2);
   }
 
   .about__quote p {
@@ -565,20 +579,56 @@ const contacts = [
 
   /* data-reveal is only ever added by the script above, once it has
      confirmed motion is allowed and IntersectionObserver exists - the
-     hidden starting state below can never outlive either of those, so
-     the quote is never hidden without a way to reveal it. */
-  [data-quote][data-reveal] {
+     hidden starting states below can never outlive either of those, so
+     the quote is never hidden without a way to reveal it. The
+     transition lives only on the revealed (.is-revealed) rule, not the
+     hidden one, so setting data-reveal snaps the quote straight to
+     hidden with no transition to watch - only gaining .is-revealed
+     animates anything.
+
+     The mark, the line and the byline settle in on their own beat
+     rather than all at once, so it reads as something noticed rather
+     than a block that merely faded in - the mark pops in first with a
+     small overshoot (the one bouncy easing on the site, reserved for
+     this), the line sharpens into focus just after it the way the
+     hero's own words do, and the byline is the last thing to land, like
+     a signature. */
+  [data-quote][data-reveal] .about__quote-mark {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+
+  [data-quote][data-reveal] p {
     opacity: 0;
     filter: blur(8px);
     transform: scale(1.03);
-    transition: opacity 950ms var(--ease-entrance), filter 950ms var(--ease-entrance),
-      transform 950ms var(--ease-entrance);
   }
 
-  [data-quote][data-reveal].is-revealed {
+  [data-quote][data-reveal] cite {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  [data-quote][data-reveal].is-revealed .about__quote-mark {
+    opacity: 0.35;
+    transform: scale(1) rotate(0deg);
+    transition: opacity 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  [data-quote][data-reveal].is-revealed p {
     opacity: 1;
     filter: blur(0);
     transform: scale(1);
+    transition: opacity 900ms var(--ease-entrance) 150ms, filter 900ms var(--ease-entrance) 150ms,
+      transform 900ms var(--ease-entrance) 150ms;
+  }
+
+  [data-quote][data-reveal].is-revealed cite {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 500ms var(--ease-standard) 550ms,
+      transform 500ms var(--ease-standard) 550ms;
   }
 
   .about__info-lead {
