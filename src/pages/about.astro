@@ -1,8 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
+import avatar from '../assets/images/avatar.png';
+import avatarHover from '../assets/images/avatar-hover.png';
 
 const experience = [
   {
@@ -15,35 +18,84 @@ const experience = [
 
 const education = [
   {
-    degree: 'B.Des Product Design (minor in Interaction Design)',
-    org: 'Anant National University',
-    timeline: 'Graduating May 2027',
+    degree: 'Bachelor of Design, Product Design (minor in Interaction Design)',
+    org: 'Anant National University, Ahmedabad',
+    timeline: '2023 – 2027',
   },
 ];
 
-const tools = ['Figma', 'Framer', 'Adobe Creative Suite'];
+// From Aditya's own earlier portfolio (adiportfolio2026.framer.website) -
+// carried over rather than rewritten, so the four categories are his own
+// framing of his skillset, not one invented for this redesign.
+const skills = [
+  {
+    group: 'Interaction',
+    items: [
+      'Wireframing & information architecture',
+      'High-fidelity mockups & UI design',
+      'Design systems & pattern libraries',
+      'Interactive digital prototyping',
+    ],
+  },
+  {
+    group: 'Research',
+    items: [
+      'User research & observational studies',
+      'Ergonomic & usability testing',
+      'Journey & ecosystem mapping',
+      'Competitive research & market benchmarking',
+    ],
+  },
+  {
+    group: 'Product',
+    items: [
+      'Physical & hardware prototyping',
+      'Industrial product visualization',
+      'Systemic design thinking',
+      'Product strategy & persona mapping',
+    ],
+  },
+  {
+    group: 'Communication',
+    items: [
+      'Design presentation & feedback',
+      'Visual & narrative storytelling',
+      'Project management',
+      'Strategic AI workflows',
+    ],
+  },
+];
+
+const tools = ['Framer', 'Figma', 'Photoshop', 'Illustrator', 'Shapr3D', 'Fusion 360', 'KeyShot', 'Gemini'];
 
 const contacts = [
   { label: 'Email', value: site.email, href: `mailto:${site.email}` },
   { label: 'LinkedIn', value: 'in/adityaacharya005', href: site.linkedinUrl },
   { label: 'Behance', value: 'adityaacharya13', href: site.behanceUrl },
+  { label: 'Resume', value: 'resume.pdf', href: site.resumeUrl },
 ];
 ---
 
 <Base title="About" description="About Aditya Acharya — product design student and experience designer.">
   <section class="wrapper about">
-    <h1 class="about__heading">About me</h1>
+    <div class="about__intro">
+      <h1 class="about__heading">About me</h1>
+      <div class="about__photos" aria-hidden="true">
+        <Image src={avatar} alt="" width={160} height={160} class="about__photo about__photo--back" />
+        <Image src={avatarHover} alt="" width={160} height={160} class="about__photo about__photo--front" />
+      </div>
+    </div>
 
     <div class="about__columns">
       <div class="about__col">
         <div class="about__block">
           <p class="about__eyebrow">Bio</p>
           <p class="about__bio">
-            I'm Aditya Acharya, a <strong>B.Des Product Design</strong> student with a minor in
-            Interaction Design at <strong>Anant National University</strong>, graduating in May
-            2027. I design for <strong>product and UI/UX</strong>, with a focus on systems that
-            hold up under real use — from dashboards to accessibility-first mobile interfaces.
+            I design across <strong>physical hardware and digital interfaces</strong>. Driven by
+            human behaviour, I shape experiences that feel natural across screens and everyday
+            objects.
           </p>
+          <p class="about__tagline">Where strategic thinking meets an obsessive attention to detail.</p>
         </div>
 
         <div class="about__block">
@@ -73,11 +125,36 @@ const contacts = [
             ))}
           </ul>
         </div>
+
+        <div class="about__block">
+          <p class="about__eyebrow">Skills</p>
+          <div class="about__skills">
+            {skills.map((group) => (
+              <div class="about__skill-group">
+                <p class="about__skill-label">{group.group}</p>
+                <ul class="about__skill-list">
+                  {group.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <blockquote class="about__quote">
+          <p>“Every great design begins with an even better story.”</p>
+          <cite>Lorinda Mamo</cite>
+        </blockquote>
       </div>
 
       <div class="about__col about__col--side">
         <div class="about__block">
           <p class="about__eyebrow">Info</p>
+          <p class="about__info-lead">
+            Open for full-time roles, freelancing & product design projects, or exchanging notes
+            on product thinking.
+          </p>
           <ul class="about__contacts">
             {contacts.map((contact) => (
               <li>
@@ -116,10 +193,50 @@ const contacts = [
     margin-top: var(--space-9);
   }
 
+  .about__intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-6);
+    margin-bottom: var(--space-8);
+  }
+
   .about__heading {
     font-size: var(--text-h2);
     line-height: var(--leading-tight);
-    margin-bottom: var(--space-8);
+  }
+
+  /* The avatar illustration already used in the header (and its hover
+     swap), reused here as a small fanned pair rather than a single flat
+     portrait - real art Aditya already commissioned, not a stand-in
+     photo invented for this page. */
+  .about__photos {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+  }
+
+  .about__photo {
+    position: absolute;
+    width: 128px;
+    height: 128px;
+    object-fit: cover;
+    border: 6px solid var(--color-bg);
+    outline: 1px solid var(--color-border);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  }
+
+  .about__photo--back {
+    top: 0;
+    right: 22px;
+    transform: rotate(6deg);
+  }
+
+  .about__photo--front {
+    top: 22px;
+    right: 0;
+    transform: rotate(-5deg);
   }
 
   .about__columns {
@@ -152,6 +269,14 @@ const contacts = [
 
   .about__bio strong {
     font-weight: 600;
+  }
+
+  .about__tagline {
+    margin-top: var(--space-4);
+    font-size: var(--text-body-lg);
+    font-style: italic;
+    color: var(--color-text);
+    max-width: 46ch;
   }
 
   .about__rows,
@@ -188,6 +313,62 @@ const contacts = [
     font-size: var(--text-small);
     color: var(--color-muted);
     white-space: nowrap;
+  }
+
+  .about__skills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6) var(--space-6);
+  }
+
+  .about__skill-label {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-2);
+  }
+
+  .about__skill-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .about__skill-list li {
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
+  .about__quote {
+    margin: var(--space-7) 0 0;
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--color-border);
+  }
+
+  .about__quote p {
+    font-size: var(--text-quote);
+    font-style: italic;
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+  }
+
+  .about__quote cite {
+    display: block;
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+    font-style: normal;
+    color: var(--color-muted);
+  }
+
+  .about__info-lead {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    margin-bottom: var(--space-5);
+    max-width: 38ch;
   }
 
   .about__contacts li {
@@ -319,7 +500,23 @@ const contacts = [
     }
   }
 
+  @media (max-width: 600px) {
+    .about__skills {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+  }
+
   @media (max-width: 480px) {
+    .about__intro {
+      flex-direction: column;
+    }
+
+    .about__photos {
+      align-self: flex-start;
+      margin-top: var(--space-2);
+    }
+
     .about__heading {
       font-size: 2rem;
     }
