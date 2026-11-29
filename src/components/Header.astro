@@ -80,11 +80,11 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
         </span>
         <svg class="header__resume-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
       </a>
-      <span class="header__status">
-        <span class="header__status-dot" aria-hidden="true"></span>
-        Open to work
-      </span>
     </nav>
+    <span class="header__status">
+      <span class="header__status-dot" aria-hidden="true"></span>
+      Open to work
+    </span>
   </div>
 </header>
 
@@ -166,10 +166,30 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     }
   }
 
+  /* Three tracks, the outer two always equal (1fr each) regardless of
+     what they hold, so the nav sits on the row's true center rather
+     than between whatever the brand and status happen to measure -
+     the same reason a dialog centers its title between two
+     differently-sized corner buttons. */
   .header__row {
-    display: flex;
+    display: grid;
+    /* minmax(0, 1fr), not plain 1fr: a plain 1fr track still grows to
+       fit its content's min-content width first, so once the status
+       pill is hidden and its track has nothing to size against, the
+       brand's own width would win the tug-of-war and drag the nav off
+       center. minmax(0, …) removes that floor, so both outer tracks
+       stay a true even split regardless of which side has content. */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .header__brand {
+    justify-self: start;
+  }
+
+  .header__nav {
+    justify-self: center;
   }
 
   .header__brand {
@@ -343,6 +363,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
   .header__status {
     display: flex;
     align-items: center;
+    justify-self: end;
     gap: var(--space-2);
     font-size: var(--text-micro);
     color: var(--color-muted);
