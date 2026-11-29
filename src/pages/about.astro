@@ -5,6 +5,7 @@ import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
 import portrait from '../assets/images/portrait.jpg';
+import portraitTwo from '../assets/images/portrait-2.jpg';
 
 const experience = [
   {
@@ -115,8 +116,13 @@ const contacts = [
   <section class="wrapper about">
     <div class="about__intro">
       <h1 class="about__heading">About me</h1>
-      <div class="about__photo-frame">
-        <Image src={portrait} alt="Aditya Acharya" width={280} height={420} class="about__photo" />
+      <div class="about__photos">
+        <div class="about__photo-frame about__photo-frame--back">
+          <Image src={portraitTwo} alt="Aditya Acharya outdoors" width={240} height={396} class="about__photo" />
+        </div>
+        <div class="about__photo-frame about__photo-frame--front">
+          <Image src={portrait} alt="Aditya Acharya" width={280} height={420} class="about__photo" />
+        </div>
       </div>
     </div>
 
@@ -286,18 +292,61 @@ const contacts = [
     line-height: var(--leading-tight);
   }
 
-  /* A real photo, not the header's illustrated avatar - framed like a
-     printed photo (white border, slight tilt, soft shadow) rather than
-     dropped in edge-to-edge, so it reads as a kept photograph next to
-     the text instead of a cropped headshot. */
-  .about__photo-frame {
+  /* Two real photos, not the header's illustrated avatar - a small
+     fanned stack like two kept prints tossed one over the other.
+     Sized to hold both frames at their offsets without either one
+     clipping. */
+  .about__photos {
+    position: relative;
     flex-shrink: 0;
+    width: 210px;
+    height: 266px;
+  }
+
+  /* Framed like a printed photo (white border, soft shadow) rather
+     than dropped in edge-to-edge, so each reads as a kept photograph,
+     not a cropped headshot. The shadow is what sells the stack - it's
+     what separates the back print from the page, and the front print
+     from the one behind it. */
+  .about__photo-frame {
+    position: absolute;
     overflow: hidden;
     padding: var(--space-2) var(--space-2) var(--space-4);
     background: var(--color-bg);
     outline: 1px solid var(--color-border);
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14);
-    transform: rotate(-3deg);
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.18);
+    transition: transform var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .about__photo-frame--back {
+    top: 0;
+    left: 0;
+    z-index: 1;
+    transform: rotate(6deg);
+  }
+
+  .about__photo-frame--front {
+    top: 26px;
+    left: 34px;
+    z-index: 2;
+    transform: rotate(-4deg);
+  }
+
+  /* Whichever print the pointer is over lifts above the other one -
+     the same "bring to front" a real pile of photos gives when you
+     touch one. */
+  .about__photo-frame:hover {
+    z-index: 3;
+    box-shadow: 0 20px 34px rgba(0, 0, 0, 0.26);
+  }
+
+  .about__photo-frame--back:hover {
+    transform: rotate(6deg) scale(1.03) translateY(-4px);
+  }
+
+  .about__photo-frame--front:hover {
+    transform: rotate(-4deg) scale(1.03) translateY(-4px);
   }
 
   .about__photo {
@@ -305,19 +354,10 @@ const contacts = [
     width: 160px;
     height: 220px;
     object-fit: cover;
-    transition: transform var(--duration-fast) var(--ease-standard);
-  }
-
-  /* Same 1.02-1.03 zoom-in-its-frame the work-card photos use on
-     hover, even though this one isn't a link - a kept photo answering
-     the pointer the way everything else with a frame on this site
-     does. */
-  .about__photo-frame:hover .about__photo {
-    transform: scale(1.03);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .about__photo {
+    .about__photo-frame {
       transition: none;
     }
   }
@@ -680,7 +720,7 @@ const contacts = [
       flex-direction: column;
     }
 
-    .about__photo-frame {
+    .about__photos {
       align-self: flex-start;
       margin-top: var(--space-4);
     }
