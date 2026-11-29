@@ -585,8 +585,12 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     margin-top: var(--space-9);
     padding-inline: var(--layout-padding);
     display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: var(--space-8);
+    /* Narrower sidebar, wider gap to the content column: matches the
+       reference's own proportions (a ~165px nav with ~100px of air
+       before its content starts) rather than a wide sidebar eating
+       into the one thing on the page actually being read. */
+    grid-template-columns: 180px 1fr;
+    gap: var(--space-9);
     align-items: start;
   }
 
@@ -685,7 +689,10 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    /* Tighter rhythm, matching the reference's own list - the tap
+       target is still the full 44px (padding-block below), this just
+       pulls the visible labels themselves closer together. */
+    gap: var(--space-2);
   }
 
   .case-study__nav a {
