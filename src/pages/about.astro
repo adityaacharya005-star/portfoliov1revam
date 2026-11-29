@@ -152,7 +152,7 @@ const contacts = [
           </div>
         </div>
 
-        <blockquote class="about__quote">
+        <blockquote class="about__quote" data-quote>
           <p>“Every great design begins with an even better story.”</p>
           <cite>Lorinda Mamo</cite>
         </blockquote>
@@ -200,6 +200,35 @@ const contacts = [
 
   <Contact />
 </Base>
+
+<script>
+  // This page's one dealt moment - every other page here gets exactly
+  // one (the hero's word-by-word reveal, the footer's underline draw);
+  // the quote fades and sharpens into focus the first time it scrolls
+  // into view, the same focus-pull treatment the hero words use,
+  // gated the same way the footer's own reveal is so it's never
+  // hidden without both motion and IntersectionObserver support.
+  document.addEventListener('astro:page-load', () => {
+    const quote = document.querySelector<HTMLElement>('[data-quote]');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (quote && !prefersReducedMotion && 'IntersectionObserver' in window) {
+      quote.setAttribute('data-reveal', '');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.4 },
+      );
+      observer.observe(quote);
+    }
+  });
+</script>
 
 <style>
   .about {
@@ -372,6 +401,24 @@ const contacts = [
     font-size: var(--text-small);
     font-style: normal;
     color: var(--color-muted);
+  }
+
+  /* data-reveal is only ever added by the script above, once it has
+     confirmed motion is allowed and IntersectionObserver exists - the
+     hidden starting state below can never outlive either of those, so
+     the quote is never hidden without a way to reveal it. */
+  [data-quote][data-reveal] {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(1.03);
+    transition: opacity 950ms var(--ease-entrance), filter 950ms var(--ease-entrance),
+      transform 950ms var(--ease-entrance);
+  }
+
+  [data-quote][data-reveal].is-revealed {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
   }
 
   .about__info-lead {
