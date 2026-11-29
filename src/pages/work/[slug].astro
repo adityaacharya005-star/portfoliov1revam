@@ -954,7 +954,10 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
 
   .case-study__meta {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* minmax(0, 1fr): a long Services/Role value's min-content can
+       otherwise force its column wider than an even split, pushing the
+       whole case study past the viewport instead of just wrapping. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-5);
     margin: var(--space-6) 0 0;
   }
@@ -1487,7 +1490,13 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
      the grid reads the same color language as the floor plan. */
   .case-study__body :global(.zone-grid) {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* minmax(0, 1fr), not plain 1fr: a card's own h3 (28px serif) can
+       have a min-content wider than an even four-way split once the
+       column narrows, and a plain 1fr track grows to fit that instead
+       of letting the heading wrap - which was forcing this whole grid,
+       and the page under it, wider than the viewport. Same fix as
+       .stat-grid--2 above. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-5);
     margin-inline: 0;
     margin-bottom: 0;
@@ -1604,7 +1613,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
      at a different height on every card. */
   .case-study__body :global(.quote-grid) {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: auto auto auto auto auto;
     column-gap: var(--space-5);
     row-gap: 0;
@@ -2030,11 +2039,11 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
   .case-study__body :global(.stat-grid),
   .case-study__body :global(.outcome-grid),
   .case-study__body :global(.compare-grid) {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .case-study__body :global(.persona-grid) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* A class modifier instead of an inline style: an inline
@@ -2952,6 +2961,20 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
       align-items: center;
       gap: var(--space-4);
       margin-bottom: var(--space-6);
+    }
+
+    /* The plain <nav> wrapping the scrollable TOC list has no rule of
+       its own, so as a flex item it was sizing to the list's full
+       un-scrolled content width (every section title laid end to end)
+       instead of shrinking - the classic flex min-width:auto trap, the
+       same one overflow-x:auto normally fixes, but only for the
+       element that carries it. flex-basis:100% takes its own row in
+       the wrapped sidebar; min-width:0 is what actually lets it shrink
+       below that content width and hand scrolling off to the child
+       list instead of pushing the whole page wider. */
+    .case-study__sidebar nav {
+      flex: 1 1 100%;
+      min-width: 0;
     }
 
     /* On a page this long, losing the section list off the top of the
