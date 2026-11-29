@@ -206,7 +206,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
   }
 
   .header__name {
-    font-size: var(--text-nav);
+    font-size: var(--text-small);
     font-weight: 500;
   }
 
@@ -251,7 +251,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     display: flex;
     align-items: center;
     gap: var(--space-6);
-    font-size: var(--text-nav);
+    font-size: var(--text-caption);
   }
 
   .header__nav a {
@@ -360,7 +360,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-micro);
+    font-size: var(--text-label);
     color: var(--color-muted);
     white-space: nowrap;
   }
@@ -409,7 +409,6 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
   @media (max-width: 480px) {
     .header__nav {
       gap: var(--space-4);
-      font-size: 0.875rem;
     }
   }
 
