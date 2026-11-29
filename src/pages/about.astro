@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import { site } from '../data/site';
+import { squigglePath } from '../lib/squiggle';
 
 const experience = [
   {
@@ -20,51 +22,89 @@ const education = [
 ];
 
 const tools = ['Figma', 'Framer', 'Adobe Creative Suite'];
+
+const contacts = [
+  { label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  { label: 'LinkedIn', value: 'in/adityaacharya005', href: site.linkedinUrl },
+  { label: 'Behance', value: 'adityaacharya13', href: site.behanceUrl },
+];
 ---
 
 <Base title="About" description="About Aditya Acharya — product design student and experience designer.">
   <section class="wrapper about">
-    <h1 class="about__heading">About</h1>
-    <p class="about__bio">
-      I'm Aditya Acharya, a B.Des Product Design student with a minor in Interaction Design at
-      Anant National University, graduating in May 2027. I design for product and UI/UX, with a
-      focus on systems that hold up under real use — from dashboards to accessibility-first
-      mobile interfaces.
-    </p>
+    <h1 class="about__heading">About me</h1>
 
-    <div class="about__block">
-      <h2 class="about__block-heading">Experience</h2>
-      <ul class="about__list">
-        {experience.map((item) => (
-          <li class="about__item">
-            <p class="about__item-title">{item.role}</p>
-            <p class="about__item-sub">{item.org}, {item.location}</p>
-            <p class="about__item-meta">{item.timeline}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <div class="about__columns">
+      <div class="about__col">
+        <div class="about__block">
+          <p class="about__eyebrow">Bio</p>
+          <p class="about__bio">
+            I'm Aditya Acharya, a <strong>B.Des Product Design</strong> student with a minor in
+            Interaction Design at <strong>Anant National University</strong>, graduating in May
+            2027. I design for <strong>product and UI/UX</strong>, with a focus on systems that
+            hold up under real use — from dashboards to accessibility-first mobile interfaces.
+          </p>
+        </div>
 
-    <div class="about__block">
-      <h2 class="about__block-heading">Education</h2>
-      <ul class="about__list">
-        {education.map((item) => (
-          <li class="about__item">
-            <p class="about__item-title">{item.degree}</p>
-            <p class="about__item-sub">{item.org}</p>
-            <p class="about__item-meta">{item.timeline}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+        <div class="about__block">
+          <p class="about__eyebrow">Experience</p>
+          <ul class="about__rows">
+            {experience.map((item) => (
+              <li class="about__row">
+                <p class="about__row-main">
+                  <span class="about__row-title">{item.role}</span>, {item.org}, {item.location}
+                </p>
+                <p class="about__row-meta">{item.timeline}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-    <div class="about__block">
-      <h2 class="about__block-heading">Tools</h2>
-      <ul class="about__tools">
-        {tools.map((tool) => (
-          <li>{tool}</li>
-        ))}
-      </ul>
+        <div class="about__block">
+          <p class="about__eyebrow">Education</p>
+          <ul class="about__rows">
+            {education.map((item) => (
+              <li class="about__row">
+                <p class="about__row-main">
+                  <span class="about__row-title">{item.degree}</span>, {item.org}
+                </p>
+                <p class="about__row-meta">{item.timeline}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="about__col about__col--side">
+        <div class="about__block">
+          <p class="about__eyebrow">Info</p>
+          <ul class="about__contacts">
+            {contacts.map((contact) => (
+              <li>
+                <a href={contact.href} class="about__contact underline-link" target="_blank" rel="noopener noreferrer">
+                  <span class="about__contact-label">{contact.label}</span>
+                  <span class="about__contact-right">
+                    <span class="about__contact-value">
+                      {contact.value}
+                      <svg class="about__underline" viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true"><path d={squigglePath(`about-${contact.label}-underline`)} /></svg>
+                    </span>
+                    <svg class="about__contact-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="about__block">
+          <p class="about__eyebrow">Tools</p>
+          <ul class="about__tools">
+            {tools.map((tool) => (
+              <li>{tool}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -74,54 +114,186 @@ const tools = ['Figma', 'Framer', 'Adobe Creative Suite'];
 <style>
   .about {
     margin-top: var(--space-9);
-    max-width: 760px;
   }
 
   .about__heading {
     font-size: var(--text-h2);
     line-height: var(--leading-tight);
+    margin-bottom: var(--space-8);
+  }
+
+  .about__columns {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--space-9);
+    align-items: start;
+  }
+
+  .about__block + .about__block {
+    margin-top: var(--space-7);
+  }
+
+  /* Small tracked label ahead of each block - Bio, Experience, Info and
+     so on read as a quiet index down the page rather than competing
+     h2/h3 headings the size of the hero or "Selected Works". */
+  .about__eyebrow {
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: var(--space-4);
   }
 
   .about__bio {
-    margin-top: var(--space-5);
     font-size: var(--text-body-lg);
     color: var(--color-text);
-    max-width: 640px;
+    max-width: 46ch;
   }
 
-  .about__block {
-    margin-top: var(--space-8);
+  .about__bio strong {
+    font-weight: 600;
   }
 
-  .about__block-heading {
-    font-size: var(--text-h3);
-    line-height: var(--leading-tight);
-    margin-bottom: var(--space-5);
-  }
-
-  .about__list {
+  .about__rows,
+  .about__contacts {
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .about__row {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
   }
 
-  .about__item-title {
-    font-size: var(--text-body-lg);
+  .about__row:first-child {
+    padding-top: 0;
   }
 
-  .about__item-sub {
-    margin-top: var(--space-1);
+  .about__row-main {
+    font-size: var(--text-body);
+    color: var(--color-text);
+  }
+
+  .about__row-title {
+    font-weight: 600;
+  }
+
+  .about__row-meta {
+    flex-shrink: 0;
+    font-size: var(--text-small);
     color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .about__contacts li {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .about__contacts li:last-child {
+    border-bottom: none;
+  }
+
+  .about__contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .about__contact:first-child {
+    padding-top: 0;
+  }
+
+  /* .underline-link supplies the hover/focus color swap only - its own
+     text-decoration is dropped here in favour of the hand-drawn
+     squiggle underline on .about__contact-value, same split as the
+     footer's contact links. */
+  .about__contact.underline-link {
+    text-decoration: none;
+  }
+
+  .about__contact-label {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .about__contact-right {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .about__contact-value {
+    position: relative;
+    display: inline-block;
     font-size: var(--text-body);
   }
 
-  .about__item-meta {
-    margin-top: var(--space-1);
-    color: var(--color-muted);
-    font-size: var(--text-small);
+  .about__underline {
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: 7px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .about__underline path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    filter: url(#sketch-wobble-small);
+    opacity: 0;
+    transform: scaleX(0.9);
+    transform-origin: left center;
+    transition: opacity var(--duration-fast) var(--ease-standard),
+      transform 260ms var(--ease-entrance);
+  }
+
+  .about__contact:hover .about__underline path,
+  .about__contact:focus-visible .about__underline path {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+
+  .about__contact-arrow {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.25) translate(-1px, -1px);
+    transition: opacity var(--duration-fast) var(--ease-standard),
+      filter var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .about__contact-arrow path {
+    filter: url(#sketch-wobble-small);
+  }
+
+  .about__contact:hover .about__contact-arrow,
+  .about__contact:focus-visible .about__contact-arrow {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1) translate(0, -1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about__underline path,
+    .about__contact-arrow {
+      transition: none;
+    }
   }
 
   .about__tools {
@@ -134,14 +306,32 @@ const tools = ['Figma', 'Framer', 'Adobe Creative Suite'];
   }
 
   .about__tools li {
-    font-size: var(--text-body);
+    font-size: var(--text-small);
+    color: var(--color-muted);
     padding: var(--space-2) var(--space-4);
     border: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 768px) {
+    .about__columns {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
   }
 
   @media (max-width: 480px) {
     .about__heading {
       font-size: 2rem;
+    }
+
+    .about__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+    }
+
+    .about__contact {
+      flex-wrap: wrap;
     }
   }
 </style>
