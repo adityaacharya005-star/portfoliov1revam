@@ -199,11 +199,14 @@ const heroLines = heroLineWords.map((line) =>
        top and bottom instead. */
     padding-block: var(--space-9) var(--space-8);
     margin-top: var(--space-6);
+    display: flex;
+    justify-content: center;
   }
 
   .hero__text {
     min-width: 0;
     max-width: 44rem;
+    text-align: center;
   }
 
   .hero__headline {
@@ -490,9 +493,11 @@ const heroLines = heroLineWords.map((line) =>
 
   .works__header {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: var(--space-7);
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
   }
 
   .works__heading {
@@ -503,7 +508,18 @@ const heroLines = heroLineWords.map((line) =>
   .works__subheading {
     font-size: var(--text-small);
     color: var(--color-muted);
-    text-align: right;
+  }
+
+  @media (min-width: 769px) {
+    /* Floats the headline near the vertical middle of the first screen,
+       rather than anchored to the top under the nav - open air above
+       and below it, in place of a fixed top/bottom rhythm. */
+    .hero {
+      min-height: min(78vh, 760px);
+      align-items: center;
+      margin-top: 0;
+      padding-block: var(--space-8);
+    }
   }
 
   @media (max-width: 768px) {
@@ -525,13 +541,7 @@ const heroLines = heroLineWords.map((line) =>
     }
 
     .works__header {
-      flex-direction: column;
-      align-items: flex-start;
       gap: var(--space-2);
-    }
-
-    .works__subheading {
-      text-align: left;
     }
   }
 </style>
