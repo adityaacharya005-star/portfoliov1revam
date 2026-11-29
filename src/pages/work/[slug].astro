@@ -734,16 +734,18 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
   /* A short hand-inked dash, not a dot: a gently wavy stroke (baked
      into the path itself, not just the filter, and seeded per section
      so no two dashes trace the exact same wave) run through the same
-     sketch-wobble displacement as the case's own card-icon strokes, so
-     every dash in the list reads as hand-drawn at rest, not just the
-     active one. */
+     sketch-wobble displacement as the case's own card-icon strokes.
+     Invisible at rest now - its 18px width still reserves the space,
+     so nothing reflows - it only draws in on hover or for whichever
+     section is actually active, instead of marking every item in the
+     list all the time. */
   .case-study__nav-bullet path {
     fill: none;
     stroke: var(--color-border);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    opacity: 0.75;
+    opacity: 0;
     filter: url(#sketch-wobble-small);
     transform-origin: left center;
     transition: stroke 200ms var(--ease-standard),
