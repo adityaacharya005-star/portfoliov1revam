@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
-import { hexToRgb, mixRgb, rgbToHex } from '../lib/color';
 import portrait from '../assets/images/portrait.jpg';
 import portraitTwo from '../assets/images/portrait-2.jpg';
 
@@ -32,14 +31,16 @@ const education = [
 // pair in each (prototyping/visualization, research methods, etc.) -
 // same substance, fewer pills to read through.
 //
-// Each group gets its own light wash of the single site accent (not a
-// new hue) - the same tonal-step technique the hero icons already use,
-// so "color-coded" still reads as one palette, not four unrelated ones.
-const accentRgb = hexToRgb('#6b2737');
-const skillTones = [12, 20, 28, 36];
+// Each group's color is one of the four project accentColors (Qurate,
+// NeoOS, the campus-safety map, Iterate) rather than a new palette - the
+// same red/green/blue/orange the work grid already uses. The color is
+// hidden at rest (plain neutral pill, like Tools) and only shows on
+// hover, so the page reads as one calm palette until a pointer asks for
+// the detail.
 const skills = [
   {
     group: 'Interaction',
+    color: '#FF385C',
     items: [
       'Wireframing & information architecture',
       'High-fidelity mockups & interactive prototyping',
@@ -48,6 +49,7 @@ const skills = [
   },
   {
     group: 'Research',
+    color: '#2E9E6B',
     items: [
       'User research & usability testing',
       'Journey & ecosystem mapping',
@@ -56,6 +58,7 @@ const skills = [
   },
   {
     group: 'Product',
+    color: '#3B6FE0',
     items: [
       'Physical prototyping & product visualization',
       'Systemic design thinking',
@@ -64,12 +67,10 @@ const skills = [
   },
   {
     group: 'Communication',
+    color: '#F97316',
     items: ['Visual storytelling & presentation', 'Project management', 'Strategic AI workflows'],
   },
-].map((group, i) => ({
-  ...group,
-  tint: rgbToHex(mixRgb(accentRgb, hexToRgb('#f1eee8'), skillTones[i])),
-}));
+];
 
 // Real icons where the maker publishes one; Shapr3D and KeyShot don't
 // have a published Iconify mark, so they get a plain neutral glyph
@@ -177,9 +178,9 @@ const contacts = [
             {skills.map((group) => (
               <div class="about__skill-group">
                 <p class="about__skill-label">{group.group}</p>
-                <ul class="about__skill-list">
+                <ul class="about__skill-list" style={`--skill-color: ${group.color};`}>
                   {group.items.map((item) => (
-                    <li style={`background: ${group.tint};`}>{item}</li>
+                    <li>{item}</li>
                   ))}
                 </ul>
               </div>
@@ -492,23 +493,27 @@ const contacts = [
     gap: var(--space-3);
   }
 
-  /* Same filled, borderless pill WorkCard uses for its project tags,
-     rather than a bordered chip invented just for this page - the
-     background itself is the per-group accent tint set inline above.
-     A small lift + deepened tint on hover, same transform/duration
-     family the photo and work-card hovers already use, so it feels
-     tactile without implying the pill does anything when clicked. */
+  /* Same filled, borderless pill the Tools list uses - a neutral
+     background at rest, so the four groups read as one calm palette
+     until a pointer lands on one. --skill-color is each group's own
+     project accentColor (set inline above); it only becomes visible on
+     hover/focus, as a light wash behind the text rather than a solid
+     fill, so the label stays legible. A small lift goes with it, same
+     transform/duration family the photo and work-card hovers use. */
   .about__skill-list li {
     font-size: var(--text-small);
     line-height: 1.4;
     color: var(--color-text);
     padding: var(--space-2) var(--space-4);
     border-radius: 999px;
+    background: color-mix(in srgb, var(--color-placeholder) 45%, var(--color-bg));
     transition: transform var(--duration-fast) var(--ease-standard),
-      box-shadow var(--duration-fast) var(--ease-standard);
+      box-shadow var(--duration-fast) var(--ease-standard),
+      background var(--duration-fast) var(--ease-standard);
   }
 
   .about__skill-list li:hover {
+    background: color-mix(in srgb, var(--skill-color) 22%, var(--color-bg));
     transform: translateY(-2px) scale(1.04);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
   }
