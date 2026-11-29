@@ -454,7 +454,7 @@ const contacts = [
      enough itself - there's a stretch in between (roughly 769-1150px)
      where the left column is actually the tightest fit on the page,
      tighter than the full-width single column just below it. */
-  @media (min-width: 700px) and (max-width: 768px), (min-width: 1200px) {
+  @media (min-width: 700px) and (max-width: 960px), (min-width: 1200px) {
     .about__row-title {
       white-space: nowrap;
     }
@@ -663,16 +663,17 @@ const contacts = [
     gap: var(--space-2);
   }
 
-  /* The email address is one long unbroken string with nowhere for
-     normal word-wrap to break it - without this it just overflows the
-     column instead of wrapping, at the widths narrow enough that it
-     no longer fits on one line. */
+  /* A size down from the row text (matches .about__contact-label) so
+     the email - the longest value in this list - reads as one line
+     instead of wrapping into two at the widths where the Info column
+     is narrowest; overflow-wrap still covers it as a fallback at the
+     very tightest widths. */
   .about__contact-value {
     position: relative;
     display: inline-block;
     min-width: 0;
     overflow-wrap: anywhere;
-    font-size: var(--text-body);
+    font-size: var(--text-label);
   }
 
   .about__underline {
@@ -760,7 +761,12 @@ const contacts = [
     flex-shrink: 0;
   }
 
-  @media (max-width: 768px) {
+  /* Raised from 768 to 960 - the two-column grid's left/right split
+     stays too narrow for the email to sit on one line anywhere from
+     ~769-950px, a tighter fit there than the full-width single column
+     just below it. Stacking a little later removes that gap instead of
+     shrinking the text past readable to chase it. */
+  @media (max-width: 960px) {
     .about__columns {
       grid-template-columns: 1fr;
       gap: var(--space-8);
