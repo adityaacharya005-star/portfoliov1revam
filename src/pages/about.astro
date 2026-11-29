@@ -435,6 +435,25 @@ const contacts = [
     font-weight: 600;
   }
 
+  /* Keeps the bold title itself from breaking mid-phrase ("...Interaction
+     / Design)," reads as a typo, not a line wrap) - the line can still
+     break before or after this span, just never inside it. Gated to
+     widths that can actually fit the longest title (Education's, ~491px)
+     on one line; below that, forcing it would just overflow the column
+     instead of wrapping normally. */
+  /* Two disjoint safe ranges, not one simple min-width: the single
+     column (up to 768px) has room once it's wide enough on its own,
+     but the two-column layout's narrower left column only clears the
+     same ~491px the longest title needs once the whole page is wide
+     enough itself - there's a stretch in between (roughly 769-1150px)
+     where the left column is actually the tightest fit on the page,
+     tighter than the full-width single column just below it. */
+  @media (min-width: 700px) and (max-width: 768px), (min-width: 1200px) {
+    .about__row-title {
+      white-space: nowrap;
+    }
+  }
+
   .about__row-meta {
     flex-shrink: 0;
     font-size: var(--text-small);
