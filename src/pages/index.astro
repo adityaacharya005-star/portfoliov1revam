@@ -4,8 +4,14 @@ import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import Contact from '../components/Contact.astro';
 import { hexToRgb, mixRgb, rgbToHex } from '../lib/color';
+import { squigglePath } from '../lib/squiggle';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+// Mirrors the Tools list on /about (kept here rather than a shared
+// data file since it's one static 3-item list with no update path
+// that wouldn't mean editing this teaser's copy anyway).
+const aboutTools = ['Figma', 'Framer', 'Adobe Creative Suite'];
 
 // Word-by-word reveal matching gsap.com/text's own hero: each word
 // scrambles through random characters before settling on the real text,
@@ -214,6 +220,28 @@ const heroLines = heroLineWords.map((line) =>
       <p class="works__subheading">A few projects I am proud of.</p>
     </div>
     <WorkGrid entries={work} />
+  </section>
+
+  <section class="section wrapper about-teaser" aria-labelledby="about-teaser-heading">
+    <div class="about-teaser__grid">
+      <h2 id="about-teaser-heading" class="about-teaser__heading">About</h2>
+      <div class="about-teaser__body">
+        <p class="about-teaser__bio">
+          A B.Des Product Design student at Anant National University, designing for product and
+          UI/UX — systems that hold up under real use, from dashboards to accessibility-first
+          mobile interfaces.
+        </p>
+        <ul class="about-teaser__tools" aria-label="Tools">
+          {aboutTools.map((tool) => (
+            <li>{tool}</li>
+          ))}
+        </ul>
+        <a href="/about" class="about-teaser__link">
+          More about me
+          <svg class="about-teaser__underline" viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true"><path d={squigglePath('about-teaser-link')} /></svg>
+        </a>
+      </div>
+    </div>
   </section>
 
   <Contact />
@@ -586,6 +614,88 @@ const heroLines = heroLineWords.map((line) =>
     text-align: right;
     font-size: var(--text-small);
     color: var(--color-muted);
+  }
+
+  .about-teaser {
+    margin-top: var(--space-9);
+  }
+
+  .about-teaser__heading {
+    font-size: var(--text-h2);
+    line-height: var(--leading-tight);
+    margin-bottom: var(--space-5);
+  }
+
+  .about-teaser__body {
+    max-width: 640px;
+  }
+
+  .about-teaser__bio {
+    font-size: var(--text-body-lg);
+    color: var(--color-text);
+  }
+
+  .about-teaser__tools {
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .about-teaser__tools li {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+  }
+
+  /* Same squiggle-underline-on-hover language as the nav and work-card
+     titles - this is the one other internal link on the homepage, so
+     it gets the same "this is a link" cue rather than inventing one. */
+  .about-teaser__link {
+    position: relative;
+    display: inline-block;
+    margin-top: var(--space-6);
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: var(--text-body-lg);
+  }
+
+  .about-teaser__underline {
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 7px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .about-teaser__underline path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    filter: url(#sketch-wobble-small);
+    opacity: 0;
+    transform: scaleX(0.9);
+    transform-origin: left center;
+    transition: opacity var(--duration-fast) var(--ease-standard),
+      transform 260ms var(--ease-entrance);
+  }
+
+  .about-teaser__link:hover .about-teaser__underline path,
+  .about-teaser__link:focus-visible .about-teaser__underline path {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-teaser__underline path {
+      transition: none;
+    }
   }
 
   @media (min-width: 769px) {
