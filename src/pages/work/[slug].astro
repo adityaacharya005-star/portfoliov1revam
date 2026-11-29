@@ -605,6 +605,13 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     color: var(--color-muted);
     text-decoration: none;
     padding-bottom: 2px;
+    /* Same tap-target trick as .case-study__nav a below: this link's
+       own box was only ~25px tall, under the 28px mobile minimum.
+       Padding grows the hit area toward the 44px default; the matching
+       negative margin keeps its visual position in the sidebar's flex
+       column exactly as it was. */
+    padding-block: 10px;
+    margin-block: -10px;
   }
 
   /* The hand-drawn squiggle, same as the TOC dash's underline and the
@@ -804,12 +811,24 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
   }
 
   .case-study__nav a.is-active {
-    color: var(--case-accent);
+    /* --case-accent-text, not the raw --case-accent: this is running
+       text at 12px/600, well under the 18px-or-bold large-text
+       exception, so it needs the full 4.5:1 - the same reason every
+       other running-text use of the accent in this file already uses
+       this variable instead of the raw one (see the comment above
+       accentColorText). The raw accent clears only 2.4-4.0:1 here
+       across the four projects, this clears 5.3-5.6:1. */
+    color: var(--case-accent-text);
     font-weight: 600;
   }
 
   .case-study__nav a.is-active .case-study__nav-bullet path {
-    stroke: var(--case-accent);
+    /* Same swap as the label beside it: a meaningful UI indicator
+       (the "you are here" mark) needs 3:1 against its background
+       (WCAG non-text contrast), and the raw accent only clears that
+       for 2 of the 4 projects (2.4-4.0:1); --case-accent-text clears
+       it for all of them. */
+    stroke: var(--case-accent-text);
     stroke-width: 3;
     opacity: 1;
     transform: scaleX(1.3);
@@ -836,6 +855,11 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     color: var(--color-text);
     text-decoration: none;
     padding-bottom: 2px;
+    /* Was 20px tall, well under the 28px mobile minimum - same
+       padding/negative-margin tap-target fix as the breadcrumb above
+       and the TOC links below. */
+    padding-block: 12px;
+    margin-block: -12px;
   }
 
   .case-study__next-underline {
