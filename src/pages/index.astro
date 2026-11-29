@@ -103,8 +103,7 @@ const heroLines = heroLineWords.map((line) =>
       </svg>
       <h1 class="hero__headline">
         {heroLines.map((line) => (
-          <span class="hero__line">
-            {line.map((word) =>
+          <span class="hero__line">{line.map((word) =>
               word.type === 'icon' ? (
                 <span class="hero__word hero__word--icon" style={`animation-delay: ${word.delay}ms`} aria-hidden="true">
                   <svg viewBox="0 0 48 48" class={`hero__word-icon hero__word-icon--${word.icon}`}>
@@ -175,8 +174,7 @@ const heroLines = heroLineWords.map((line) =>
                   )}
                 </span>
               ),
-            )}
-          </span>
+            )}</span>
         ))}
       </h1>
     </div>
@@ -509,8 +507,15 @@ const heroLines = heroLineWords.map((line) =>
   }
 
   @media (max-width: 768px) {
-    .hero__headline {
-      white-space: normal;
+    /* The 4 hard line breaks are deliberate at the hero's full desktop
+       width, but forcing each onto its own block here just means each
+       one wraps again inside a much narrower column - and that second,
+       unplanned wrap is what was stranding single words ("designer",
+       "product") alone on their own line. Letting the lines run
+       together as one inline flow instead hands all wrapping to the
+       browser, so breaks land wherever the words actually fit. */
+    .hero__line {
+      display: inline;
     }
   }
 
