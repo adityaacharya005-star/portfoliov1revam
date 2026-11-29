@@ -1,14 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
-import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import Contact from '../components/Contact.astro';
-import heroPosterSrc from '../assets/images/hero-poster.png';
 import { hexToRgb, mixRgb, rgbToHex } from '../lib/color';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
-const heroPoster = await getImage({ src: heroPosterSrc, width: 1280 });
 
 // Word-by-word reveal matching gsap.com/text's own hero: each word
 // scrambles through random characters before settling on the real text,
@@ -183,36 +180,7 @@ const heroLines = heroLineWords.map((line) =>
         ))}
       </h1>
     </div>
-    <div class="hero__media">
-      <video
-        class="hero__video"
-        poster={heroPoster.src}
-        autoplay
-        loop
-        muted
-        playsinline
-        disablepictureinpicture
-        disableRemotePlayback
-        controlslist="nodownload noremoteplayback nofullscreen noplaybackrate"
-        aria-label="Looping 3D animation of Aditya working at a desk on a laptop"
-        data-autoplay-video
-      >
-        <source src="/videos/hero.webm" type="video/webm" />
-        <source src="/videos/hero.mp4" type="video/mp4" />
-      </video>
-    </div>
   </section>
-
-  <script>
-    const video = document.querySelector<HTMLVideoElement>('[data-autoplay-video]');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (video && prefersReducedMotion) {
-      video.removeAttribute('autoplay');
-      video.pause();
-      video.currentTime = 0;
-    }
-  </script>
 
   <section class="section wrapper works" aria-labelledby="selected-works-heading">
     <div class="works__header">
@@ -227,23 +195,17 @@ const heroLines = heroLineWords.map((line) =>
 
 <style>
   .hero {
-    /* Capped by width (56vw), not just height: on a landscape viewport
-       the 100svh term wins and the hero reads as a near-full-viewport
-       splash as before. On a tall/portrait one (tablet portrait, a
-       narrow laptop window) 100svh alone would blow this row out far
-       past the actual text+video content height, leaving a dead gap
-       before Selected Works - the 56vw cap keeps the row's height tied
-       to its own width instead of the viewport's height. */
-    min-height: min(calc(100svh - 150px), 56vw);
-    margin-top: var(--space-8);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-7);
-    align-items: center;
+    /* The icons carry the hero's only visual weight now (no illustration
+       alongside the text), so this is sized by its own content rather
+       than pinned to a viewport-height splash - a fixed vertical rhythm
+       top and bottom instead. */
+    padding-block: var(--space-9) var(--space-8);
+    margin-top: var(--space-6);
   }
 
   .hero__text {
     min-width: 0;
+    max-width: 44rem;
   }
 
   .hero__headline {
@@ -528,20 +490,6 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  .hero__media {
-    position: relative;
-    background: var(--color-bg);
-  }
-
-  .hero__video {
-    width: 100%;
-    height: auto;
-    display: block;
-    pointer-events: none;
-    mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, black 78%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, black 78%, transparent 100%);
-  }
-
   .works__header {
     display: flex;
     justify-content: space-between;
@@ -561,11 +509,6 @@ const heroLines = heroLineWords.map((line) =>
   }
 
   @media (max-width: 768px) {
-    .hero {
-      min-height: auto;
-      grid-template-columns: 1fr;
-    }
-
     .hero__headline {
       white-space: normal;
     }
