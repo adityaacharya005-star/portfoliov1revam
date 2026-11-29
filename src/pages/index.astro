@@ -21,13 +21,16 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
 // it on), while duplicating a job the Selected Works grid right below
 // already does with full context (title, description, thumbnail).
 //
-// Simplified flat silhouettes of Aditya's own things (a coffee cup, a
-// football, a film reel, a game controller) - personal rather than
-// generic UX iconography, redrawn as single-tone shapes so they stay
-// legible at this size and inside the one-accent discipline the rest
-// of the page keeps. A different tonal step per icon (lightest to
-// darkest) adds rhythm without new hues.
-type HeroIconKind = 'coffee' | 'football' | 'film' | 'controller';
+// Two personal (a coffee cup, a game controller) and two design-tool
+// (a pencil, a stack of layers) silhouettes - the first pass used four
+// purely personal things, which read as a hobbies list rather than a
+// designer's at a glance; these two swaps give at least some of the
+// set a professional signal on their own, without losing the personal
+// half entirely. Single-tone shapes so they stay legible at this size
+// and inside the one-accent discipline the rest of the page keeps. A
+// different tonal step per icon (lightest to darkest) adds rhythm
+// without new hues.
+type HeroIconKind = 'coffee' | 'pen' | 'layers' | 'controller';
 interface HeroIconWord {
   type: 'icon';
   icon: HeroIconKind;
@@ -39,8 +42,8 @@ type HeroWord = { type: 'text'; text: string; variant?: 'em' | 'muted' } | HeroI
 const heroAccentRgb = hexToRgb('#6b2737');
 const heroIconTones: Record<HeroIconKind, { light: number; dark: number }> = {
   coffee: { light: 58, dark: 60 },
-  football: { light: 44, dark: 68 },
-  film: { light: 32, dark: 76 },
+  pen: { light: 44, dark: 68 },
+  layers: { light: 32, dark: 76 },
   controller: { light: 22, dark: 84 },
 };
 
@@ -77,14 +80,14 @@ const heroLineWords: HeroWord[][] = [
     { type: 'text', text: 'a' },
     { type: 'text', text: 'product' },
     { type: 'text', text: 'designer' },
-    heroIcon('football'),
+    heroIcon('pen'),
   ],
   [
     { type: 'text', text: 'with' },
     { type: 'text', text: 'roots' },
     { type: 'text', text: 'in' },
     { type: 'text', text: 'UI/UX' },
-    heroIcon('film'),
+    heroIcon('layers'),
   ],
   [
     { type: 'text', text: 'who', variant: 'muted' },
@@ -130,35 +133,22 @@ const heroLines = heroLineWords.map((line) =>
                         <rect x="16" y="37" width="16" height="4" rx="2" fill="#fff" opacity="0.4" />
                         <path class="hero__icon-fx hero__icon-fx--steam" d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke={word.gradientDark} stroke-width="2" stroke-linecap="round" />
                       </g>
-                    ) : word.icon === 'football' ? (
+                    ) : word.icon === 'pen' ? (
                       <g filter="url(#hero-icon-shadow)">
-                        <circle cx="24" cy="24" r="19" fill={`url(#hero-grad-${word.icon})`} />
-                        <g class="hero__icon-fx hero__icon-fx--spin">
-                          <path d="M24 14 L31 20 L28 29 L20 29 L17 20 Z" fill={word.gradientDark} opacity="0.7" />
-                          <g stroke={word.gradientDark} stroke-width="2" stroke-linecap="round" opacity="0.6" fill="none">
-                            <path d="M24 14 Q23 9 22 6" />
-                            <path d="M31 20 Q36 17 40 15" />
-                            <path d="M28 29 Q31 34 33 38" />
-                            <path d="M20 29 Q17 34 15 38" />
-                            <path d="M17 20 Q12 17 8 15" />
-                          </g>
+                        <g transform="rotate(-35 24 24)">
+                          <rect x="19" y="3" width="10" height="5" rx="2" fill="#fff" opacity="0.5" />
+                          <rect x="20" y="7" width="8" height="26" rx="2" fill={`url(#hero-grad-${word.icon})`} />
+                          <path d="M20 33 H28 L24 45 Z" fill={word.gradientDark} />
+                          <path d="M22.5 10 L22.5 30" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.35" />
+                          <path class="hero__icon-fx hero__icon-fx--scribble" d="M18 46 Q24 50 30 46" fill="none" stroke={word.gradientDark} stroke-width="2" stroke-linecap="round" />
                         </g>
                       </g>
-                    ) : word.icon === 'film' ? (
+                    ) : word.icon === 'layers' ? (
                       <g filter="url(#hero-icon-shadow)">
-                        <rect x="10" y="4" width="28" height="40" rx="4" fill={`url(#hero-grad-${word.icon})`} />
-                        <rect x="12.5" y="7" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="12.5" y="14" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="12.5" y="21" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="12.5" y="28" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="12.5" y="35" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="31.5" y="7" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="31.5" y="14" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="31.5" y="21" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="31.5" y="28" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect x="31.5" y="35" width="4" height="4" rx="1" fill="#fff" opacity="0.4" />
-                        <rect class="hero__icon-fx hero__icon-fx--frame" x="19" y="9" width="10" height="12" rx="2" fill="#fff" opacity="0.55" />
-                        <rect class="hero__icon-fx hero__icon-fx--frame" x="19" y="25" width="10" height="12" rx="2" fill="#fff" opacity="0.55" style="animation-delay: 90ms" />
+                        <rect x="11" y="22" width="26" height="18" rx="4" fill={word.gradientDark} transform="rotate(-4 24 31)" />
+                        <rect x="10" y="15" width="26" height="18" rx="4" fill={`url(#hero-grad-${word.icon})`} transform="rotate(3 23 24)" />
+                        <rect class="hero__icon-fx hero__icon-fx--lift" x="9" y="8" width="26" height="18" rx="4" fill={word.gradientLight} transform="rotate(-2 22 17)" />
+                        <rect x="13" y="12" width="14" height="3" rx="1.5" fill="#fff" opacity="0.4" transform="rotate(-2 22 17)" />
                       </g>
                     ) : (
                       <g filter="url(#hero-icon-shadow)">
@@ -377,11 +367,11 @@ const heroLines = heroLineWords.map((line) =>
     transform: rotate(-7deg);
   }
 
-  .hero__word-icon--football {
+  .hero__word-icon--pen {
     transform: rotate(9deg);
   }
 
-  .hero__word-icon--film {
+  .hero__word-icon--layers {
     transform: rotate(-5deg);
   }
 
@@ -395,7 +385,8 @@ const heroLines = heroLineWords.map((line) =>
      rather than four unrelated party tricks. Mouse/trackpad only: a
      touch tap has no hover to answer, so nothing here is the only way
      to notice these are illustrations, just a bonus for lingering. */
-  .hero__icon-fx--steam {
+  .hero__icon-fx--steam,
+  .hero__icon-fx--scribble {
     opacity: 0;
   }
 
@@ -405,15 +396,15 @@ const heroLines = heroLineWords.map((line) =>
       animation: hero-icon-steam 700ms var(--ease-standard);
     }
 
-    .hero__word--icon:hover .hero__icon-fx--spin,
-    .hero__word--icon:focus-visible .hero__icon-fx--spin {
-      animation: hero-icon-spin 550ms var(--ease-standard);
-      transform-origin: 24px 24px;
+    .hero__word--icon:hover .hero__icon-fx--scribble,
+    .hero__word--icon:focus-visible .hero__icon-fx--scribble {
+      animation: hero-icon-scribble 600ms var(--ease-standard);
     }
 
-    .hero__word--icon:hover .hero__icon-fx--frame,
-    .hero__word--icon:focus-visible .hero__icon-fx--frame {
-      animation: hero-icon-frame-advance 500ms var(--ease-standard);
+    .hero__word--icon:hover .hero__icon-fx--lift,
+    .hero__word--icon:focus-visible .hero__icon-fx--lift {
+      animation: hero-icon-layers-fan 500ms var(--ease-standard);
+      transform-origin: 22px 17px;
     }
 
     .hero__word--icon:hover .hero__icon-fx--btn,
@@ -434,14 +425,14 @@ const heroLines = heroLineWords.map((line) =>
       animation: hero-icon-haptic-coffee 420ms var(--ease-standard);
     }
 
-    .hero__word--icon:hover .hero__word-icon--football,
-    .hero__word--icon:focus-visible .hero__word-icon--football {
-      animation: hero-icon-haptic-football 420ms var(--ease-standard);
+    .hero__word--icon:hover .hero__word-icon--pen,
+    .hero__word--icon:focus-visible .hero__word-icon--pen {
+      animation: hero-icon-haptic-pen 420ms var(--ease-standard);
     }
 
-    .hero__word--icon:hover .hero__word-icon--film,
-    .hero__word--icon:focus-visible .hero__word-icon--film {
-      animation: hero-icon-haptic-film 420ms var(--ease-standard);
+    .hero__word--icon:hover .hero__word-icon--layers,
+    .hero__word--icon:focus-visible .hero__word-icon--layers {
+      animation: hero-icon-haptic-layers 420ms var(--ease-standard);
     }
 
     .hero__word--icon:hover .hero__word-icon--controller,
@@ -463,7 +454,7 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  @keyframes hero-icon-haptic-football {
+  @keyframes hero-icon-haptic-pen {
     0%,
     100% {
       transform: rotate(9deg) scale(1);
@@ -476,7 +467,7 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  @keyframes hero-icon-haptic-film {
+  @keyframes hero-icon-haptic-layers {
     0%,
     100% {
       transform: rotate(-5deg) scale(1);
@@ -516,19 +507,27 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  @keyframes hero-icon-spin {
-    to {
-      transform: rotate(360deg);
+  @keyframes hero-icon-scribble {
+    0% {
+      opacity: 0;
+      transform: translateY(3px) scaleX(0.7);
+    }
+    45% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-1px) scaleX(1);
     }
   }
 
-  @keyframes hero-icon-frame-advance {
+  @keyframes hero-icon-layers-fan {
     0%,
     100% {
-      transform: translateY(0);
+      transform: translate(0, 0) rotate(-2deg);
     }
     50% {
-      transform: translateY(3px);
+      transform: translate(-3px, -3px) rotate(-6deg);
     }
   }
 
@@ -553,18 +552,18 @@ const heroLines = heroLineWords.map((line) =>
 
     .hero__word--icon:hover .hero__icon-fx--steam,
     .hero__word--icon:focus-visible .hero__icon-fx--steam,
-    .hero__word--icon:hover .hero__icon-fx--spin,
-    .hero__word--icon:focus-visible .hero__icon-fx--spin,
-    .hero__word--icon:hover .hero__icon-fx--frame,
-    .hero__word--icon:focus-visible .hero__icon-fx--frame,
+    .hero__word--icon:hover .hero__icon-fx--scribble,
+    .hero__word--icon:focus-visible .hero__icon-fx--scribble,
+    .hero__word--icon:hover .hero__icon-fx--lift,
+    .hero__word--icon:focus-visible .hero__icon-fx--lift,
     .hero__word--icon:hover .hero__icon-fx--btn,
     .hero__word--icon:focus-visible .hero__icon-fx--btn,
     .hero__word--icon:hover .hero__word-icon--coffee,
     .hero__word--icon:focus-visible .hero__word-icon--coffee,
-    .hero__word--icon:hover .hero__word-icon--football,
-    .hero__word--icon:focus-visible .hero__word-icon--football,
-    .hero__word--icon:hover .hero__word-icon--film,
-    .hero__word--icon:focus-visible .hero__word-icon--film,
+    .hero__word--icon:hover .hero__word-icon--pen,
+    .hero__word--icon:focus-visible .hero__word-icon--pen,
+    .hero__word--icon:hover .hero__word-icon--layers,
+    .hero__word--icon:focus-visible .hero__word-icon--layers,
     .hero__word--icon:hover .hero__word-icon--controller,
     .hero__word--icon:focus-visible .hero__word-icon--controller {
       animation: none;
