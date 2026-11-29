@@ -574,11 +574,12 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
   .case-study {
     --case-accent: var(--color-accent);
     --case-accent-text: var(--color-accent);
-    max-width: 1320px;
-    /* Anchor the left edge to the same position as the header's
-       .wrapper (max-width 1200, centered) and only extend further
-       right, so the sidebar always lines up under the avatar/nav
-       instead of the two containers centering independently. */
+    /* Matches the header's own .wrapper exactly (not wider) - the
+       right edge now lands on the same line as the nav's "Open to
+       work" status instead of extending 120px past it, so the case
+       study's content frame reads as part of the same page grid the
+       nav sits in rather than a wider one of its own. */
+    max-width: var(--layout-max-width);
     margin-left: max(calc((100vw - var(--layout-max-width)) / 2), 0px);
     margin-right: auto;
     margin-top: var(--space-9);
@@ -968,7 +969,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
 
   .case-study__meta dd {
     margin: var(--space-1) 0 0;
-    font-size: var(--text-caption);
+    font-size: var(--text-label);
     color: var(--color-muted);
     line-height: var(--leading-normal);
   }
