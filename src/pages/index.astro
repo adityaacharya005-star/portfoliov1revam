@@ -241,7 +241,9 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     grid-template-columns: max-content max-content;
     align-items: stretch;
     row-gap: 1.75rem;
-    column-gap: 2.2%;
+    /* Bigger than before (2.2%) - the tight gutter read as cramped,
+       especially next to the larger right-column tiles. */
+    column-gap: 4%;
   }
 
   .hero__group--left {
@@ -357,14 +359,14 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   }
 
-  .hero__tile--left {
-    justify-self: start;
-    /* Scaled down to match the smaller type - at 17rem (tuned for the
-       previous, much bigger type scale) this would now stretch to a
-       squashed, overly wide rectangle against the shorter row height
-       the smaller text leaves it. */
-    width: 11rem;
-  }
+  /* Stretches to fill column 1 (the grid default, so no justify-self
+     or width override) rather than sitting at its own fixed, narrower
+     width - a fixed width here left column 1's leftover space (it's
+     sized to text 3, the widest of the three things sharing it)
+     unclaimed, stacking on top of the real column-gap and making row
+     2's gap to "a product designer" noticeably bigger than row 1 and
+     3's. Stretching absorbs that leftover into the tile itself, so
+     every row's text-to-tile gap is the same real gutter. */
 
   /* Row 1's text ("Hi, it's / Aditya,") is shorter than row 3's ("who
      builds / for impact."), which is what actually sets column 1's
