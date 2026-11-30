@@ -21,6 +21,7 @@
 :root {
   --font-serif: 'Besley', 'Iowan Old Style', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hero: 'Fraunces Variable', 'Besley', 'Iowan Old Style', serif; /* the home hero's own display face - everywhere else still uses --font-serif */
 
   --text-hero: clamp(1.5rem, 1.1rem + 2.1vw, 2.375rem); /* fluid: scales down in step with the hero video's width so the two stay proportionally in sync on any viewport, capped at 38px so each scripted hero line break fits its column width without an unwanted extra wrap */
   --text-footer: clamp(2.25rem, 1.65rem + 3.2vw, 4.5rem); /* the one deliberately oversized moment on the site, reserved for the footer's closing line - bigger than --text-h2 since nothing else should compete with it */
