@@ -26,52 +26,53 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
 // share this same container, not because they share column tracks.
 //
 // Card styling (border, radius, hard shadow, the ink/sage/tan palette)
-// and the Newsreader italic carry over from the exact-brief pass - the
-// geometry is what needed fixing, not that.
+// and the Newsreader italic carry over from the exact-brief pass. Two
+// more fixes on top of the last pass: kept only the three sage tiles
+// (the tan ones are gone, per the brief), and switched bands from a
+// fr-weighted grid to flex. The grid gave text "whatever's left" of
+// the row as its own fr-width, which with only one tile left in most
+// rows was most of the row - so the actual CSS gap (the small, correct
+// ~4%) sat at the end of a wide, mostly-empty text cell, reading as a
+// huge gap even though the real gutter was fine. flex gives the tile a
+// fixed percentage of the row (flex-basis, still the reference's exact
+// measured width) and lets text size to its own content, so the gap
+// the eye sees is the actual column-gap, not an oversized cell.
 type HeroWord = { text: string };
 interface HeroBand {
   id: 'band-1' | 'band-2' | 'band-3';
   items: (
-    | { type: 'text'; lines: { style: 'sans' | 'italic' | 'italic-muted'; words: HeroWord[] }[]; widthFr: number }
-    | { type: 'tile'; id: HeroTileKind; bg: 'sage' | 'tan'; widthFr: number }
-    | { type: 'dots'; widthFr: number }
+    | { type: 'text'; lines: { style: 'sans' | 'italic' | 'italic-muted'; words: HeroWord[] }[] }
+    | { type: 'tile'; id: HeroTileKind; widthPct: number; aspect: number }
+    | { type: 'dots' }
   )[];
 }
-type HeroTileKind = 'lizard' | 'pattern' | 'layers' | 'citrus' | 'coffee';
+type HeroTileKind = 'lizard' | 'layers' | 'coffee';
 
-// widthFr on a tile/dots item is its exact measured percentage (kept
-// precise); widthFr on text is "whatever's left" in that band (100
-// minus its row's tile widths) - text doesn't need to hit a measured
-// figure, only reasonable room within the gap the reference leaves it.
 const heroBands: HeroBand[] = [
   {
     id: 'band-1',
     items: [
       {
         type: 'text',
-        widthFr: 51.8,
         lines: [
           { style: 'sans', words: [{ text: 'Hi,' }, { text: "it's" }] },
           { style: 'italic', words: [{ text: 'Aditya,' }] },
         ],
       },
-      { type: 'tile', id: 'lizard', bg: 'sage', widthFr: 29 },
-      { type: 'tile', id: 'pattern', bg: 'tan', widthFr: 19.2 },
+      { type: 'tile', id: 'lizard', widthPct: 29, aspect: 1.33 },
     ],
   },
   {
     id: 'band-2',
     items: [
-      { type: 'tile', id: 'layers', bg: 'sage', widthFr: 36.9 },
+      { type: 'tile', id: 'layers', widthPct: 36.9, aspect: 1.655 },
       {
         type: 'text',
-        widthFr: 48.1,
         lines: [
           { style: 'sans', words: [{ text: 'a' }, { text: 'product' }] },
           { style: 'sans', words: [{ text: 'designer' }] },
         ],
       },
-      { type: 'tile', id: 'citrus', bg: 'tan', widthFr: 15 },
     ],
   },
   {
@@ -79,14 +80,13 @@ const heroBands: HeroBand[] = [
     items: [
       {
         type: 'text',
-        widthFr: 65,
         lines: [
           { style: 'italic-muted', words: [{ text: 'who' }, { text: 'builds' }] },
           { style: 'italic-muted', words: [{ text: 'for' }, { text: 'impact.' }] },
         ],
       },
-      { type: 'tile', id: 'coffee', bg: 'sage', widthFr: 29 },
-      { type: 'dots', widthFr: 6 },
+      { type: 'tile', id: 'coffee', widthPct: 29, aspect: 1.368 },
+      { type: 'dots' },
     ],
   },
 ];
@@ -108,10 +108,7 @@ const heroBandsWithDelay = heroBands.map((band) => ({
   <section class="hero wrapper">
     <h1 class="hero__headline">
       {heroBandsWithDelay.map((band) => (
-        <div
-          class={`hero__band hero__band--${band.id}`}
-          style={`grid-template-columns: ${band.items.map((item) => `${item.widthFr}fr`).join(' ')};`}
-        >
+        <div class={`hero__band hero__band--${band.id}`}>
           {band.items.map((item) =>
             item.type === 'text' ? (
               <div class="hero__group">
@@ -125,33 +122,22 @@ const heroBandsWithDelay = heroBands.map((band) => ({
               </div>
             ) : item.type === 'tile' ? (
               <span
-                class={`hero__tile hero__tile--${item.bg}`}
+                class="hero__tile"
                 aria-hidden="true"
-                style={`animation-delay: ${item.delay}ms`}
+                style={`flex-basis: ${item.widthPct}%; aspect-ratio: ${item.aspect}; animation-delay: ${item.delay}ms;`}
               >
                 <svg viewBox="0 0 48 48" class="hero__tile-art">
                   {item.id === 'lizard' ? (
                     <g>
                       <path d="M14 30 Q8 30 8 24 Q8 18 14 18 Q18 14 24 16 Q30 12 36 16 Q40 18 38 22 Q36 24 32 22 Q30 26 24 24 Q18 28 14 30 Z" />
                       <path d="M38 22 Q44 24 42 30 Q40 34 36 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-                      <circle cx="34.5" cy="17.5" r="1.6" fill={`var(--hero-${item.bg})`} />
-                    </g>
-                  ) : item.id === 'pattern' ? (
-                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
-                      <path d="M6 14 L16 24 L6 34" />
-                      <path d="M18 10 L28 24 L18 38" />
-                      <path d="M30 14 L40 24 L30 34" />
+                      <circle cx="34.5" cy="17.5" r="1.6" fill="var(--hero-sage)" />
                     </g>
                   ) : item.id === 'layers' ? (
                     <g>
                       <rect x="8" y="26" width="28" height="12" rx="4" fill="#5B6359" transform="rotate(-3 22 32)" />
                       <rect x="10" y="17" width="28" height="12" rx="4" fill="#2C302B" transform="rotate(2 24 23)" />
                       <rect x="9" y="8" width="28" height="12" rx="4" fill="#111111" transform="rotate(-2 23 14)" />
-                    </g>
-                  ) : item.id === 'citrus' ? (
-                    <g fill="none" stroke="currentColor" stroke-linecap="round">
-                      <circle cx="24" cy="24" r="15.5" stroke-width="2.6" />
-                      <path d="M24 8.5 V39.5 M8.5 24 H39.5 M13.4 13.4 L34.6 34.6 M34.6 13.4 L13.4 34.6" stroke-width="2" />
                     </g>
                   ) : (
                     <g>
@@ -303,7 +289,11 @@ const heroBandsWithDelay = heroBands.map((band) => ({
 
   .hero__line {
     display: block;
-    font-size: clamp(3rem, 2.5rem + 1vw, 3.5rem);
+    /* Bigger than the previous pass - with text now sized to its own
+       content instead of a wide "whatever's left" cell, a larger face
+       is what actually closes the gap to the tile beside it, rather
+       than a wide cell with empty space doing it artificially. */
+    font-size: clamp(3.5rem, 2.75rem + 2vw, 4.75rem);
     line-height: 1.1;
   }
 
@@ -333,6 +323,14 @@ const heroBandsWithDelay = heroBands.map((band) => ({
     margin-right: 0.26em;
   }
 
+  /* The last word on a line sits right against the flex gap to
+     whatever's beside it (a tile, most of the time) - its own trailing
+     margin would stack on top of that gap and widen it past the
+     reference's own tight gutter. */
+  .hero__line > .hero__word:last-child {
+    margin-right: 0;
+  }
+
   /* A slow focus-pull rather than a rise - each word starts slightly
      enlarged and soft, then sharpens and settles into place, like a
      camera finding focus. No vertical motion at all, so it reads as a
@@ -357,31 +355,40 @@ const heroBandsWithDelay = heroBands.map((band) => ({
     }
   }
 
-  /* Each band's own grid-template-columns is set inline per item (its
-     widthFr from the data above), so widths come straight from the
-     reference's own measurements; column-gap here is the one number
-     tuned to match its measured gutter directly, with nothing else
-     competing for that same track. align-items: start, not the flex
-     default, so a short tile never gets stretched to match a taller
-     one sharing its row. */
+  /* flex, not grid - a grid column sized by fr gives text "whatever's
+     left" of the row as its own cell width, and with only one tile left
+     per row that's most of the row, so the real (small) gap sits at
+     the end of a mostly-empty cell and reads as huge. Here text sizes
+     to its own content (shrink-wrap, the flex default) and the tile
+     gets a fixed flex-basis (its exact measured percentage, set inline
+     per item), so the gap the eye sees is the actual column-gap -
+     tuned tight, directly matching the reference's own measured
+     tile-to-tile gutter (3.7% of its source image's width). Any space
+     left over sits at the row's own end, not between text and tile -
+     fine, the reference has its own asymmetric margins too.
+     align-items: flex-start so a tile sizes by its own aspect-ratio
+     (set inline per item too) instead of stretching to match the text
+     block's height. */
   .hero__band {
-    display: grid;
-    align-items: start;
-    column-gap: 4%;
+    display: flex;
+    align-items: flex-start;
+    column-gap: 3.7%;
   }
 
   /* Neo-retro tactile card: 6px rounded corners, a crisp 1px border and
      a hard, zero-blur offset shadow - no soft drop-shadow blur anywhere
      here, the one deliberate departure from the rest of the site's own
-     shadow system. Fills its grid cell (the default stretch), so its
-     size comes from the grid, the same as the text groups. Fades/
-     scales in like the words, on its own delay well after the text has
-     settled, so it reads as a second, later beat rather than racing
-     the sentence. */
+     shadow system. flex-shrink: 0 so its flex-basis (the exact measured
+     width) is never squeezed to make room for the text beside it.
+     Fades/scales in like the words, on its own delay well after the
+     text has settled, so it reads as a second, later beat rather than
+     racing the sentence. */
   .hero__tile {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    background: var(--hero-sage);
     border: 1px solid var(--hero-ink);
     border-radius: var(--radius-media);
     box-shadow: 3px 4px 0 0 var(--hero-ink);
@@ -396,14 +403,6 @@ const heroBandsWithDelay = heroBands.map((band) => ({
       opacity: 1;
       transform: scale(1);
     }
-  }
-
-  .hero__tile--sage {
-    background: var(--hero-sage);
-  }
-
-  .hero__tile--tan {
-    background: var(--hero-tan);
   }
 
   .hero__tile-art {
@@ -496,34 +495,35 @@ const heroBandsWithDelay = heroBands.map((band) => ({
   }
 
   @media (max-width: 640px) {
-    /* Each band's own fr-weighted columns are tuned to the desktop
-       width - at this width they'd squeeze the tiles too thin. Each
-       band collapses into its own small two-column grid instead: its
-       text full-width on top (order: -1 puts it first regardless of
-       which band it is - band 2's tile normally comes before its text
-       in source order, for the desktop left-to-right layout), its own
-       tile(s) side by side underneath - a clean two-column grid per
-       band, stacked, rather than a literal shrink of the desktop
-       fr-widths. */
+    /* Each band's flex-basis percentages are tuned to the desktop
+       width - at this width they'd squeeze its tile too thin sharing a
+       row with text. Each band stacks instead: text full-width on top
+       (order: -1 puts it first regardless of source order - band 2's
+       tile comes before its text in the desktop left-to-right layout),
+       its tile (and band 3's dots) below at a comfortable fixed width
+       rather than a literal shrink of the desktop percentage. */
     .hero__headline {
       row-gap: var(--space-5);
     }
 
     .hero__band {
-      grid-template-columns: repeat(2, 1fr) !important;
-      column-gap: var(--space-3);
+      flex-direction: column;
+      align-items: flex-start;
       row-gap: var(--space-3);
     }
 
     .hero__group {
       order: -1;
-      grid-column: 1 / -1;
+    }
+
+    .hero__tile {
+      flex-basis: auto !important;
+      width: min(220px, 60%);
     }
 
     .hero__dots {
       flex-direction: row;
       justify-content: flex-start;
-      grid-column: 1 / -1;
     }
   }
 
