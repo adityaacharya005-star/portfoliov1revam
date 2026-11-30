@@ -219,10 +219,11 @@ const mementos = [
           <ul class="about__rows">
             {experience.map((item) => (
               <li class="about__row">
-                <p class="about__row-main">
-                  <span class="about__row-title">{item.role}</span>, {item.org}, {item.location}
-                </p>
-                <p class="about__row-meta">{item.timeline}</p>
+                <div class="about__row-top">
+                  <p class="about__row-title">{item.role}</p>
+                  <p class="about__row-meta">{item.timeline}</p>
+                </div>
+                <p class="about__row-org">{item.org}<span class="about__row-location">, {item.location}</span></p>
               </li>
             ))}
           </ul>
@@ -233,10 +234,11 @@ const mementos = [
           <ul class="about__rows">
             {education.map((item) => (
               <li class="about__row">
-                <p class="about__row-main">
-                  <span class="about__row-title">{item.degree}</span>, {item.org}
-                </p>
-                <p class="about__row-meta">{item.timeline}</p>
+                <div class="about__row-top">
+                  <p class="about__row-title">{item.degree}</p>
+                  <p class="about__row-meta">{item.timeline}</p>
+                </div>
+                <p class="about__row-org">{item.org}</p>
               </li>
             ))}
           </ul>
@@ -501,10 +503,6 @@ const mementos = [
   }
 
   .about__row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-4);
     padding-block: var(--space-4);
     border-bottom: 1px solid var(--color-border);
   }
@@ -517,18 +515,30 @@ const mementos = [
     border-bottom: none;
   }
 
-  .about__row-main {
-    font-size: var(--text-caption);
-    color: var(--color-text);
+  /* Title and timeline share the top line (the one place a right-
+     aligned date still makes sense); org/location drop to their own
+     line below instead of all three being comma-stuffed into one row.
+     Three separate shades of the same ink carry the hierarchy instead
+     of a new color - the role/degree reads first and darkest, the
+     org a step down, the location lightest of all, so scanning down
+     the column for "what" vs "where" doesn't need the full sentence
+     read every time. */
+  .about__row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
   }
 
   .about__row-title {
+    font-size: var(--text-caption);
     font-weight: 600;
+    color: var(--color-text);
   }
 
-  /* Keeps the bold title itself from breaking mid-phrase ("...Interaction
+  /* Keeps the title itself from breaking mid-phrase ("...Interaction
      / Design)," reads as a typo, not a line wrap) - the line can still
-     break before or after this span, just never inside it. Gated to
+     break before or after this element, just never inside it. Gated to
      widths that can actually fit the longest title (Education's, ~491px)
      on one line; below that, forcing it would just overflow the column
      instead of wrapping normally. */
@@ -550,6 +560,20 @@ const mementos = [
     font-size: var(--text-micro);
     color: var(--color-muted);
     white-space: nowrap;
+  }
+
+  .about__row-org {
+    margin-top: var(--space-1);
+    font-size: var(--text-label);
+    /* The middle shade: darker than --color-muted, lighter than the
+       title above it - a blend rather than a third named color, so
+       it reads as one ink family stepping down rather than a new hue
+       entering the page. */
+    color: color-mix(in srgb, var(--color-text) 65%, var(--color-muted));
+  }
+
+  .about__row-location {
+    color: var(--color-muted);
   }
 
   .about__skills {
@@ -1131,7 +1155,7 @@ const mementos = [
       font-size: 2rem;
     }
 
-    .about__row {
+    .about__row-top {
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-1);
