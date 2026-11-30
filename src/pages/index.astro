@@ -13,107 +13,140 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
 // A real CSS grid now, not five absolutely-positioned cards floating
 // over a paragraph - the reference's own composition (pixel-measured
 // off its source image with a connected-component scan: five tiles,
-// plain rectangles, specific column/row spans) translates directly into
-// a 12-column grid, with the headline's three text groups and the five
-// tiles as actual grid items sharing the same tracks. That's what makes
-// them align perfectly: a shared track, not independently-tuned
-// coordinates. See hero__headline's grid-template-areas below for the
-// exact placement; `g1`/`g2`/`g3` are the text groups, the rest are
-// tiles, named for this placeholder content (icon meaning gets reworked
-// later per the brief - today's task is purely the grid).
+// plain rectangles, specific widths) becomes three independent row-
+// bands, each its own small grid, rather than one shared 12-column
+// grid. A single shared grid was tried first: it needed dedicated
+// "gap" columns wherever two bands' items didn't line up, but those
+// same columns were also load-bearing width for a tile in the *other*
+// band (col 6 was both "the gap next to g2" and "a fifth of g3's
+// width") - so a flat gap on top of them measured out to nearly 3x the
+// reference's actual ~3.7-4% gutter. Three independent bands sidestep
+// that entirely: each tile keeps its exact measured percentage, each
+// band's own column-gap is the real, un-doubled reference figure, and
+// the bands still line up with each other because they share the same
+// outer margin, not because they share column tracks.
 type HeroWord = { text: string; variant?: 'em' | 'muted' };
-interface HeroGroup {
-  id: 'g1' | 'g2' | 'g3';
-  lines: HeroWord[][];
+interface HeroBand {
+  id: 'band-1' | 'band-2' | 'band-3';
+  // Left-to-right order of this row's items - a text group and one or
+  // two tiles, in whichever order they actually sit in the reference.
+  items: ({ type: 'text'; lines: HeroWord[][]; widthFr: number } | { type: 'tile'; id: HeroTileKind; widthFr: number })[];
 }
+type HeroTileKind = 'coffee' | 'pen' | 'layers' | 'star' | 'controller';
 
 // Group 2 ("isn't plain." in the reference) sits in a narrow gap between
-// two tiles - at this grid's column widths, "a product designer with
-// roots in UI/UX" doesn't fit there without wrapping far past the gap's
-// two rows. Condensed to "a product designer", the title every case
-// study uses, the same economy as the reference's own two short words.
-const heroGroups: HeroGroup[] = [
-  { id: 'g1', lines: [[{ text: 'Hi,' }, { text: "it's" }], [{ text: 'Aditya,', variant: 'em' }]] },
-  { id: 'g2', lines: [[{ text: 'a' }, { text: 'product' }], [{ text: 'designer' }]] },
+// two tiles - at this column width, "a product designer with roots in
+// UI/UX" doesn't fit without wrapping far past the gap's two rows.
+// Condensed to "a product designer", the title every case study uses,
+// the same economy as the reference's own two short words.
+//
+// widthFr on a tile is its exact measured percentage (so it stays
+// precise); widthFr on a text group is just "whatever's left" (100
+// minus its row's tile widths) - text doesn't need to hit a measured
+// figure, only to have reasonable room.
+const heroBands: HeroBand[] = [
   {
-    id: 'g3',
-    lines: [
-      [{ text: 'who', variant: 'muted' }, { text: 'builds', variant: 'muted' }],
-      [{ text: 'for', variant: 'muted' }, { text: 'impact.', variant: 'muted' }],
+    id: 'band-1',
+    items: [
+      { type: 'text', widthFr: 51.8, lines: [[{ text: 'Hi,' }, { text: "it's" }], [{ text: 'Aditya,', variant: 'em' }]] },
+      { type: 'tile', id: 'coffee', widthFr: 29 },
+      { type: 'tile', id: 'pen', widthFr: 19.2 },
+    ],
+  },
+  {
+    id: 'band-2',
+    items: [
+      { type: 'tile', id: 'layers', widthFr: 36.9 },
+      { type: 'text', widthFr: 48.1, lines: [[{ text: 'a' }, { text: 'product' }], [{ text: 'designer' }]] },
+      { type: 'tile', id: 'star', widthFr: 15 },
+    ],
+  },
+  {
+    id: 'band-3',
+    items: [
+      {
+        type: 'text',
+        widthFr: 71,
+        lines: [
+          [{ text: 'who', variant: 'muted' }, { text: 'builds', variant: 'muted' }],
+          [{ text: 'for', variant: 'muted' }, { text: 'impact.', variant: 'muted' }],
+        ],
+      },
+      { type: 'tile', id: 'controller', widthFr: 29 },
     ],
   },
 ];
 
 let heroWordIndex = 0;
-const heroGroupsWithDelay = heroGroups.map((group) => ({
-  id: group.id,
-  lines: group.lines.map((line) => line.map((word) => ({ ...word, delay: 100 + heroWordIndex++ * 60 }))),
+let heroTileIndex = 0;
+const heroBandsWithDelay = heroBands.map((band) => ({
+  id: band.id,
+  items: band.items.map((item) =>
+    item.type === 'text'
+      ? { ...item, lines: item.lines.map((line) => line.map((word) => ({ ...word, delay: 100 + heroWordIndex++ * 60 }))) }
+      : { ...item, delay: 620 + heroTileIndex++ * 60 },
+  ),
 }));
-
-type HeroTileKind = 'coffee' | 'pen' | 'layers' | 'star' | 'controller';
-const heroTiles: { id: HeroTileKind; delay: number }[] = [
-  { id: 'coffee', delay: 620 },
-  { id: 'pen', delay: 680 },
-  { id: 'layers', delay: 740 },
-  { id: 'star', delay: 800 },
-  { id: 'controller', delay: 860 },
-];
 ---
 
 <Base title="Home">
   <section class="hero wrapper">
     <h1 class="hero__headline">
-      {heroGroupsWithDelay.map((group) => (
-        <div class={`hero__group hero__group--${group.id}`}>
-          {group.lines.map((line) => (
-            <span class="hero__line">{line.map((word) => (
-                <span class="hero__word">
-                  {word.variant === 'em' ? (
-                    <em class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
-                  ) : word.variant === 'muted' ? (
-                    <em class="hero__muted-em hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
-                  ) : (
-                    <span class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</span>
-                  )}
-                </span>
-              ))}</span>
-          ))}
-        </div>
-      ))}
-
-      {heroTiles.map((tile) => (
-        <span class={`hero__tile hero__tile--${tile.id}`} aria-hidden="true" style={`animation-delay: ${tile.delay}ms`}>
-          <svg viewBox="0 0 48 48" class="hero__tile-art">
-            {tile.id === 'coffee' ? (
-              <g>
-                <rect x="7" y="5" width="34" height="10" rx="5" />
-                <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
-                <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-              </g>
-            ) : tile.id === 'pen' ? (
-              <g transform="rotate(-35 24 24)">
-                <rect x="19" y="3" width="10" height="5" rx="2" />
-                <rect x="20" y="7" width="8" height="26" rx="2" />
-                <path d="M20 33 H28 L24 45 Z" />
-              </g>
-            ) : tile.id === 'layers' ? (
-              <g>
-                <rect x="11" y="22" width="26" height="18" rx="4" transform="rotate(-4 24 31)" opacity="0.55" />
-                <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
-                <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
-              </g>
-            ) : tile.id === 'controller' ? (
-              <g>
-                <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
-                <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
-                <circle cx="32" cy="22" r="2.1" />
-                <circle cx="37" cy="27" r="2.1" />
-              </g>
+      {heroBandsWithDelay.map((band) => (
+        <div class={`hero__band hero__band--${band.id}`} style={`grid-template-columns: ${band.items.map((item) => `${item.widthFr}fr`).join(' ')};`}>
+          {band.items.map((item) =>
+            item.type === 'text' ? (
+              <div class="hero__group">
+                {item.lines.map((line) => (
+                  <span class="hero__line">{line.map((word) => (
+                      <span class="hero__word">
+                        {word.variant === 'em' ? (
+                          <em class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
+                        ) : word.variant === 'muted' ? (
+                          <em class="hero__muted-em hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
+                        ) : (
+                          <span class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</span>
+                        )}
+                      </span>
+                    ))}</span>
+                ))}
+              </div>
             ) : (
-              <path d="M24 5 L28.5 18.5 H42.5 L31 27 L35.5 40.5 L24 32 L12.5 40.5 L17 27 L5.5 18.5 H19.5 Z" />
-            )}
-          </svg>
-        </span>
+              <span class={`hero__tile hero__tile--${item.id}`} aria-hidden="true" style={`animation-delay: ${item.delay}ms`}>
+                <svg viewBox="0 0 48 48" class="hero__tile-art">
+                  {item.id === 'coffee' ? (
+                    <g>
+                      <rect x="7" y="5" width="34" height="10" rx="5" />
+                      <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
+                      <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                    </g>
+                  ) : item.id === 'pen' ? (
+                    <g transform="rotate(-35 24 24)">
+                      <rect x="19" y="3" width="10" height="5" rx="2" />
+                      <rect x="20" y="7" width="8" height="26" rx="2" />
+                      <path d="M20 33 H28 L24 45 Z" />
+                    </g>
+                  ) : item.id === 'layers' ? (
+                    <g>
+                      <rect x="11" y="22" width="26" height="18" rx="4" transform="rotate(-4 24 31)" opacity="0.55" />
+                      <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
+                      <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
+                    </g>
+                  ) : item.id === 'controller' ? (
+                    <g>
+                      <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
+                      <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
+                      <circle cx="32" cy="22" r="2.1" />
+                      <circle cx="37" cy="27" r="2.1" />
+                    </g>
+                  ) : (
+                    <path d="M24 5 L28.5 18.5 H42.5 L31 27 L35.5 40.5 L24 32 L12.5 40.5 L17 27 L5.5 18.5 H19.5 Z" />
+                  )}
+                </svg>
+              </span>
+            ),
+          )}
+        </div>
       ))}
     </h1>
     <span class="hero__scroll-cue" aria-hidden="true" data-scroll-cue>
@@ -219,31 +252,35 @@ const heroTiles: { id: HeroTileKind; delay: number }[] = [
      than this site's own system, so --font-sans carries the line and
      the em/muted-em words below stay the one deliberate serif beat.
 
-     The grid itself: twelve columns, eight rows, named areas for the
-     three text groups (g1/g2/g3) and the five tiles - lifted straight
-     from the reference's own measured layout (a connected-component
-     pixel scan of its source image gave each tile's column/row span;
-     the text groups fill the gaps the reference's own groups leave).
-     Text and tiles are grid siblings sharing the same tracks, which is
-     what makes them align: a shared column/row, not independently
-     eyeballed coordinates. Unused cells (the "." tracks: a slim column
-     left and right, a row above and below) are the reference's own
-     margins, not leftover space. */
+     Three independent row-bands (band-1/2/3), not one shared grid: a
+     single shared grid needed dedicated "gap" columns wherever two
+     bands' items didn't line up, but those same columns were also
+     load-bearing width for a tile in the *other* band - col 6 was both
+     "the gap next to g2" and "a fifth of g3's width" - so a flat
+     column-gap on top of them measured out to nearly 3x the
+     reference's actual ~3.7-4% gutter. Each band below is its own
+     small grid instead: its item widths are its own tiles' exact
+     measured percentages (text just takes whatever's left), and its
+     own column-gap is the real, un-doubled reference figure. The bands
+     still line up with each other because they share this same
+     container, not because they share column tracks. */
   .hero__headline {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    grid-template-rows: repeat(8, minmax(2.75rem, auto));
-    column-gap: var(--space-5);
-    row-gap: var(--space-4);
-    grid-template-areas:
-      '. . . . . . . . . . . .'
-      '. g1 g1 g1 g1 coffee coffee coffee . pen pen .'
-      '. g1 g1 g1 g1 coffee coffee coffee . pen pen .'
-      '. layers layers layers layers . g2 g2 g2 star star .'
-      '. layers layers layers layers . g2 g2 g2 star star .'
-      '. g3 g3 g3 g3 g3 ctrl ctrl ctrl ctrl . .'
-      '. g3 g3 g3 g3 g3 ctrl ctrl ctrl ctrl . .'
-      '. . . . . . . . . . . .';
+    display: flex;
+    flex-direction: column;
+    /* The reference's own gutter between its two tile rows is 4.9% of
+       its source image's height - 4.42% once normalised to its width,
+       since this grid's own height comes from its content and a
+       percentage row-gap has nothing definite to resolve against here.
+       2.9rem is that same figure as a fixed value, calibrated to this
+       grid's actual width inside the site's 1200px wrapper. No extra
+       padding-inline here: the reference's own tile percentages are
+       measured against its full image width (margins included), and
+       this grid's container is the wrapper's own already-margined
+       content box - an additional inset here would double the margin
+       and undersize every tile by the same amount (confirmed: it was
+       shrinking every tile by a uniform ~20%, matching the ~13.5% of
+       width the padding was removing twice over). */
+    row-gap: 2.9rem;
     font-family: var(--font-sans);
     font-size: var(--text-hero);
     line-height: var(--leading-tight);
@@ -260,16 +297,15 @@ const heroTiles: { id: HeroTileKind; delay: number }[] = [
     color: var(--color-muted);
   }
 
-  .hero__group--g1 {
-    grid-area: g1;
-  }
-
-  .hero__group--g2 {
-    grid-area: g2;
-  }
-
-  .hero__group--g3 {
-    grid-area: g3;
+  /* Each band's own grid-template-columns is set inline per item (its
+     widthFr from the data above), so widths come straight from the
+     reference's own measurements; column-gap here is the one number
+     tuned to match its measured gutter directly, with nothing else
+     competing for that same track. */
+  .hero__band {
+    display: grid;
+    align-items: start;
+    column-gap: 4%;
   }
 
   .hero__group {
@@ -346,27 +382,22 @@ const heroTiles: { id: HeroTileKind; delay: number }[] = [
   }
 
   .hero__tile--coffee {
-    grid-area: coffee;
     background: #e7c9a0;
   }
 
   .hero__tile--pen {
-    grid-area: pen;
     background: color-mix(in srgb, var(--color-accent) 45%, #f1eee8);
   }
 
   .hero__tile--layers {
-    grid-area: layers;
     background: #bcccb0;
   }
 
   .hero__tile--controller {
-    grid-area: ctrl;
     background: #aec2d4;
   }
 
   .hero__tile--star {
-    grid-area: star;
     background: #d9a86a;
   }
 
@@ -431,29 +462,29 @@ const heroTiles: { id: HeroTileKind; delay: number }[] = [
   }
 
   @media (max-width: 640px) {
-    /* The 12-column desktop grid is tuned to this exact copy's widths at
-       the desktop column count - at this width the same grid-template-
-       areas, redefined: the three text groups stack full-width in
-       order, then the five tiles collapse into their own clean
-       two-column grid underneath, same spirit as the reference's own
-       layout rather than a literal shrink of its column spans. */
+    /* Each band's own fr-weighted columns are tuned to the desktop
+       width - at this width they'd squeeze the tiles too thin. Each
+       band collapses into its own small two-column grid instead: its
+       text full-width on top (order: -1 puts it first regardless of
+       which band it is - band 2's tile normally comes before its text
+       in source order, for the desktop left-to-right layout), its own
+       tile(s) side by side underneath - a clean two-column grid per
+       band, stacked, rather than a literal shrink of the desktop
+       fr-widths. */
     .hero__headline {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(3, auto) repeat(3, minmax(4.5rem, auto));
-      column-gap: var(--space-3);
-      row-gap: var(--space-3);
-      grid-template-areas:
-        'g1 g1'
-        'g2 g2'
-        'g3 g3'
-        'coffee pen'
-        'layers star'
-        'ctrl ctrl';
+      row-gap: var(--space-5);
+      padding-inline: var(--space-4);
     }
 
-    .hero__group--g2,
-    .hero__group--g3 {
-      margin-top: var(--space-3);
+    .hero__band {
+      grid-template-columns: repeat(2, 1fr) !important;
+      column-gap: var(--space-3);
+      row-gap: var(--space-3);
+    }
+
+    .hero__group {
+      order: -1;
+      grid-column: 1 / -1;
     }
   }
 
