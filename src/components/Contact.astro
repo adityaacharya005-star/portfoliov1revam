@@ -129,7 +129,8 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
      edge - the box's own height can be anything and the video still
      fills it exactly, where aspect-ratio would letterbox the instant
      the box's proportions didn't match the source's. Sharp corners
-     still carried over: nothing on the site gets a border-radius. */
+     still carried over: a full-bleed scene reads as a plane of the
+     page itself, not a framed photo, so it skips --radius-media too. */
   .contact__scene {
     position: relative;
     width: 100vw;

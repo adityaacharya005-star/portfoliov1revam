@@ -79,6 +79,7 @@
   --card-aspect-ratio: 1440 / 1024; /* matches the Qurate thumbnail video's native size */
 
   --radius-none: 0;
+  --radius-media: 6px; /* the one deliberate softening on an otherwise sharp-cornered site - framed photo/video thumbnails only (work-card covers, case-study hero media), never cards, borders or pills */
 }
 
 /* ==========================================================================
