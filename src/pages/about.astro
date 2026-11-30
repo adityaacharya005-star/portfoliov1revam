@@ -961,7 +961,19 @@ const mementos = [
     display: block;
     width: 100%;
     transform: rotate(var(--m-rotate));
-    animation: memento-float 5s ease-in-out var(--m-delay, 0s) infinite;
+    /* Two independent animations, not one: `translate` drives the
+       up/down bob, `offset-distance` separately drives a slow drift
+       around a small circular path (offset-path/offset-rotate are
+       their own transform-like properties, composed with `transform`
+       and `translate` rather than fighting them) - together they read
+       as an object actually floating in place, not sliding on a rail.
+       offset-rotate: 0deg keeps the object's own tilt fixed as it
+       drifts, instead of spinning to face the path like a compass
+       needle. */
+    offset-path: circle(14px);
+    offset-rotate: 0deg;
+    animation: memento-float 5s ease-in-out var(--m-delay, 0s) infinite,
+      memento-orbit 10s linear var(--m-delay, 0s) infinite;
     transition: transform var(--duration-fast) var(--ease-standard);
   }
 
@@ -974,6 +986,15 @@ const mementos = [
   .about__memento-trigger:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 4px;
+  }
+
+  @keyframes memento-orbit {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
   }
 
   @keyframes memento-float {
@@ -1067,6 +1088,14 @@ const mementos = [
       transition: none;
     }
 
+    /* offset-path alone (without an animated offset-distance) still
+       shifts the object to sit at the path's 0% point rather than its
+       own top/left position - cleared here so "no motion" also means
+       "no leftover offset". */
+    .about__memento-trigger {
+      offset-path: none;
+    }
+
     .about__memento-tip {
       transition: none;
     }
@@ -1098,6 +1127,10 @@ const mementos = [
     .about__memento-trigger,
     .about__memento-shadow {
       animation: none;
+    }
+
+    .about__memento-trigger {
+      offset-path: none;
     }
   }
 
