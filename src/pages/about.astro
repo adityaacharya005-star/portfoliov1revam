@@ -336,6 +336,7 @@ const mementos = [
               <button type="button" class="about__memento-trigger" aria-describedby={`memento-tip-${item.id}`}>
                 <Image src={item.img} alt={item.alt} width={item.width * 2} class="about__memento-image" />
               </button>
+              <span class="about__memento-shadow" aria-hidden="true"></span>
               <span class="about__memento-tip" id={`memento-tip-${item.id}`} role="tooltip">{item.message}</span>
             </div>
           ))}
@@ -933,10 +934,16 @@ const mementos = [
     top: var(--m-top);
     left: var(--m-left);
     width: var(--m-width);
+    /* Room below the object for its ground shadow to sit in, so the
+       shadow reads as a separate plane rather than crowding the
+       object's own footprint. */
+    padding-bottom: 18px;
   }
 
   .about__memento-trigger {
     all: unset;
+    position: relative;
+    z-index: 1;
     cursor: pointer;
     display: block;
     width: 100%;
@@ -970,7 +977,44 @@ const mementos = [
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
+  }
+
+  /* The object's own shadow, not the image's: a flat ellipse pinned
+     to the ground plane at the bottom of this item, independent of
+     the object floating above it. Pulses in the opposite direction
+     from the float (small and faint at the float's peak, full size
+     and darkest when the object is "down") - that inverse relationship
+     is what actually sells "hovering over its own shadow" rather than
+     a shadow just dragged along for the ride. Same duration/delay as
+     the float above so the two stay in phase. */
+  .about__memento-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    z-index: 0;
+    width: 62%;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(17, 17, 17, 0.32), transparent 72%);
+    filter: blur(3px);
+    animation: memento-shadow-pulse 5s ease-in-out var(--m-delay, 0s) infinite;
+  }
+
+  @keyframes memento-shadow-pulse {
+    0%,
+    100% {
+      transform: translateX(-50%) scaleX(1);
+      opacity: 0.55;
+    }
+    50% {
+      transform: translateX(-50%) scaleX(0.68);
+      opacity: 0.25;
+    }
+  }
+
+  .about__memento:has(.about__memento-trigger:hover) .about__memento-shadow,
+  .about__memento:has(.about__memento-trigger:focus-visible) .about__memento-shadow {
+    animation-play-state: paused;
   }
 
   /* Hidden until the trigger is hovered/focused - a small card above
@@ -997,14 +1041,15 @@ const mementos = [
       transform var(--duration-fast) var(--ease-standard);
   }
 
-  .about__memento-trigger:hover + .about__memento-tip,
-  .about__memento-trigger:focus-visible + .about__memento-tip {
+  .about__memento-trigger:hover ~ .about__memento-tip,
+  .about__memento-trigger:focus-visible ~ .about__memento-tip {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .about__memento-trigger {
+    .about__memento-trigger,
+    .about__memento-shadow {
       animation: none;
       transition: none;
     }
@@ -1027,11 +1072,18 @@ const mementos = [
     }
 
     .about__memento {
-      position: static;
+      /* relative, not static: this still stays in normal flow (the
+         flex-wrap above), but keeps itself as the positioning anchor
+         for its own absolutely-positioned shadow and tooltip. */
+      position: relative;
+      top: auto;
+      left: auto;
       width: 110px;
+      padding-bottom: 14px;
     }
 
-    .about__memento-trigger {
+    .about__memento-trigger,
+    .about__memento-shadow {
       animation: none;
     }
   }
