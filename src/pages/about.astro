@@ -644,10 +644,16 @@ const mementos = [
      another block in a list of blocks, it now reads as a small found
      moment on the way out of the page, the same way a closing line does
      on the site's other pages. */
+  /* --space-8, not --space-10: the global .section rule already adds
+     a full --space-10 (160px) margin-top before Contact right after
+     this - stacking this quote's own --space-10 on top of that was
+     double-counting the same "pause before the next section" rhythm,
+     leaving two separate 160px gaps bookending one small quote rather
+     than a single deliberate beat. */
   .about__quote-wrap {
     display: flex;
     justify-content: center;
-    margin-top: var(--space-10);
+    margin-top: var(--space-8);
     padding: 0 var(--space-6);
   }
 
