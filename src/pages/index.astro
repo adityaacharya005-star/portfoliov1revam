@@ -7,75 +7,23 @@ import Contact from '../components/Contact.astro';
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 
 // Word-by-word reveal matching gsap.com/text's own hero: each word
-// scrambles through random characters before settling on the real text,
-// each tile scales/fades in - both on the same staggered timeline so the
-// whole sentence cascades in as one continuous wave rather than four
-// separate per-line ones.
+// scrambles through random characters before settling on the real text
+// - a slow focus-pull, not a rise, staggered into one continuous wave.
 //
-// The tiles themselves are purely decorative - they were a real link to
-// each matching project for a while, but that gave a visitor a
-// navigational control with no visible affordance until hover, and no
-// affordance at all on a touch device (no hover to gate it on), while
-// duplicating a job the Selected Works grid right below already does
-// with full context (title, description, thumbnail).
-//
-// Bordered swatch cards, not gradient blobs: a flat tinted background,
-// a single-ink silhouette, a hard offset shadow - like a handful of
-// small postcards dropped into the line, each a different colour so
-// the set reads as a curated, physical collage rather than one UI
-// gradient repeated four times. Two personal (a coffee cup, a game
-// controller) and two design-tool (a pencil, a stack of layers)
-// silhouettes - the first pass used four purely personal things, which
-// read as a hobbies list rather than a designer's at a glance; these
-// two swaps give at least some of the set a professional signal on
-// their own, without losing the personal half entirely.
-type HeroIconKind = 'coffee' | 'pen' | 'layers' | 'controller';
-interface HeroIconWord {
-  type: 'icon';
-  icon: HeroIconKind;
-}
-type HeroWord = { type: 'text'; text: string; variant?: 'em' | 'muted' } | HeroIconWord;
+// The copy leads with "product designer", matching the title used on
+// every case study and the About page, rather than "experience
+// designer" - a title this site doesn't actually use anywhere else.
+type HeroWord = { text: string; variant?: 'em' | 'muted' };
 
-const heroIcon = (icon: HeroIconKind): HeroIconWord => ({ type: 'icon', icon });
-
-// Each icon now sits at the end of its line, after a complete phrase,
-// rather than wedged between two tightly-bound words ("experience
-// [icon] designer", "roots [icon] in product") - those mid-collocation
-// placements were the actual readability problem, not the icons
-// existing at all. The line breaks double as the sentence's natural
-// pauses, so the icon reads as a beat between clauses, not an
-// interruption mid-phrase.
-//
-// The copy itself also leads with "product designer" now, matching
-// the title used on every case study and the About page, rather than
-// "experience designer" - a title this site doesn't actually use
-// anywhere else.
 const heroLineWords: HeroWord[][] = [
+  [{ text: "Hi," }, { text: "it's" }, { text: 'Aditya,', variant: 'em' }],
+  [{ text: 'a' }, { text: 'product' }, { text: 'designer' }],
+  [{ text: 'with' }, { text: 'roots' }, { text: 'in' }, { text: 'UI/UX' }],
   [
-    { type: 'text', text: "Hi," },
-    { type: 'text', text: "it's" },
-    { type: 'text', text: 'Aditya,', variant: 'em' },
-    heroIcon('coffee'),
-  ],
-  [
-    { type: 'text', text: 'a' },
-    { type: 'text', text: 'product' },
-    { type: 'text', text: 'designer' },
-    heroIcon('pen'),
-  ],
-  [
-    { type: 'text', text: 'with' },
-    { type: 'text', text: 'roots' },
-    { type: 'text', text: 'in' },
-    { type: 'text', text: 'UI/UX' },
-    heroIcon('layers'),
-  ],
-  [
-    { type: 'text', text: 'who', variant: 'muted' },
-    { type: 'text', text: 'builds', variant: 'muted' },
-    heroIcon('controller'),
-    { type: 'text', text: 'for', variant: 'muted' },
-    { type: 'text', text: 'impact.', variant: 'muted' },
+    { text: 'who', variant: 'muted' },
+    { text: 'builds', variant: 'muted' },
+    { text: 'for', variant: 'muted' },
+    { text: 'impact.', variant: 'muted' },
   ],
 ];
 
@@ -83,6 +31,41 @@ let heroWordIndex = 0;
 const heroLines = heroLineWords.map((line) =>
   line.map((word) => ({ ...word, delay: 100 + heroWordIndex++ * 60 })),
 );
+
+// Scattered swatch cards - not tucked inline between words, but laid
+// over the headline block like a handful of postcards dropped onto a
+// page: different sizes, different heights, a couple bleeding past the
+// text's own right edge, each sitting near (not on top of) the line it
+// keys off. Two personal (a coffee cup, a game controller) and two
+// design-tool (a pencil, a stack of layers) silhouettes - a purely
+// decorative set, same reasoning as before: a real per-project link
+// here gave a visitor a navigational control with no visible affordance
+// until hover and none at all on touch, duplicating what the Selected
+// Works grid right below already does with full context.
+type HeroSwatchKind = 'coffee' | 'pen' | 'layers' | 'controller';
+interface HeroSwatch {
+  icon: HeroSwatchKind;
+  top: string;
+  left: string;
+  rotate: number;
+  size: number;
+  delay: number;
+}
+
+// Positions are tuned to this exact copy's ragged-right edge (measured:
+// line 1 "Hi, it's Aditya," ends ~43% in, line 2 "a product designer"
+// ~57%, line 3 "with roots in UI/UX" ~55%, line 4 "who builds for
+// impact." ~66%, of the 38rem text column) - each small card sits just
+// past its own line's end, low enough not to reach into it; the one
+// large card sits in the column to the right of every line's end, free
+// to bleed past the text block's own edge the way the reference's own
+// larger tile runs off its frame.
+const heroSwatches: HeroSwatch[] = [
+  { icon: 'coffee', top: '-3%', left: '51%', rotate: -8, size: 52, delay: 520 },
+  { icon: 'pen', top: '6%', left: '84%', rotate: 11, size: 88, delay: 620 },
+  { icon: 'layers', top: '55%', left: '65%', rotate: -7, size: 50, delay: 720 },
+  { icon: 'controller', top: '77%', left: '77%', rotate: 7, size: 58, delay: 820 },
+];
 ---
 
 <Base title="Home">
@@ -90,54 +73,57 @@ const heroLines = heroLineWords.map((line) =>
     <div class="hero__text">
       <h1 class="hero__headline">
         {heroLines.map((line) => (
-          <span class="hero__line">{line.map((word) =>
-              word.type === 'icon' ? (
-                <span class="hero__word hero__word--icon" style={`animation-delay: ${word.delay}ms`} aria-hidden="true">
-                  <span class={`hero__swatch hero__swatch--${word.icon}`}>
-                    <svg viewBox="0 0 48 48" class="hero__swatch-art">
-                      {word.icon === 'coffee' ? (
-                        <g>
-                          <rect x="7" y="5" width="34" height="10" rx="5" />
-                          <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
-                          <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                        </g>
-                      ) : word.icon === 'pen' ? (
-                        <g transform="rotate(-35 24 24)">
-                          <rect x="19" y="3" width="10" height="5" rx="2" />
-                          <rect x="20" y="7" width="8" height="26" rx="2" />
-                          <path d="M20 33 H28 L24 45 Z" />
-                        </g>
-                      ) : word.icon === 'layers' ? (
-                        <g>
-                          <rect x="11" y="22" width="26" height="18" rx="4" transform="rotate(-4 24 31)" opacity="0.55" />
-                          <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
-                          <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
-                        </g>
-                      ) : (
-                        <g>
-                          <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
-                          <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
-                          <circle cx="32" cy="22" r="2.1" />
-                          <circle cx="37" cy="27" r="2.1" />
-                        </g>
-                      )}
-                    </svg>
-                  </span>
-                </span>
-              ) : (
-                <span class="hero__word">
-                  {word.variant === 'em' ? (
-                    <em class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
-                  ) : word.variant === 'muted' ? (
-                    <em class="hero__muted-em hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
-                  ) : (
-                    <span class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</span>
-                  )}
-                </span>
-              ),
-            )}</span>
+          <span class="hero__line">{line.map((word) => (
+              <span class="hero__word">
+                {word.variant === 'em' ? (
+                  <em class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
+                ) : word.variant === 'muted' ? (
+                  <em class="hero__muted-em hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
+                ) : (
+                  <span class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</span>
+                )}
+              </span>
+            ))}</span>
         ))}
       </h1>
+
+      <div class="hero__swatches" aria-hidden="true">
+        {heroSwatches.map((s) => (
+          <span
+            class={`hero__swatch hero__swatch--${s.icon}`}
+            style={`--swatch-top: ${s.top}; --swatch-left: ${s.left}; width: ${s.size}px; height: ${s.size}px; --swatch-rotate: ${s.rotate}deg; animation-delay: ${s.delay}ms;`}
+          >
+            <svg viewBox="0 0 48 48" class="hero__swatch-art">
+              {s.icon === 'coffee' ? (
+                <g>
+                  <rect x="7" y="5" width="34" height="10" rx="5" />
+                  <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
+                  <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                </g>
+              ) : s.icon === 'pen' ? (
+                <g transform="rotate(-35 24 24)">
+                  <rect x="19" y="3" width="10" height="5" rx="2" />
+                  <rect x="20" y="7" width="8" height="26" rx="2" />
+                  <path d="M20 33 H28 L24 45 Z" />
+                </g>
+              ) : s.icon === 'layers' ? (
+                <g>
+                  <rect x="11" y="22" width="26" height="18" rx="4" transform="rotate(-4 24 31)" opacity="0.55" />
+                  <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
+                  <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
+                </g>
+              ) : (
+                <g>
+                  <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
+                  <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
+                  <circle cx="32" cy="22" r="2.1" />
+                  <circle cx="37" cy="27" r="2.1" />
+                </g>
+              )}
+            </svg>
+          </span>
+        ))}
+      </div>
     </div>
     <span class="hero__scroll-cue" aria-hidden="true" data-scroll-cue>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -191,12 +177,23 @@ const heroLines = heroLineWords.map((line) =>
     display: flex;
     justify-content: center;
     position: relative;
+    /* A couple of swatches deliberately bleed past the text block's own
+       right edge (the reference's own look - one of its tiles runs off
+       the frame) - clipped at the hero's own box rather than causing a
+       page-level horizontal scrollbar. */
+    overflow-x: hidden;
   }
 
+  /* Left-aligned, ragged-right, with room on the right for swatches to
+     bleed past the text's own edge - the reference's own layout, and a
+     deliberate break from the centred block the rest of this hero used
+     to be. position: relative anchors the scattered swatch layer. */
   .hero__text {
+    position: relative;
     min-width: 0;
-    max-width: 44rem;
-    text-align: center;
+    max-width: 38rem;
+    width: 100%;
+    text-align: left;
   }
 
   /* A quiet nudge that there's more below the fold on first paint - the
@@ -273,6 +270,18 @@ const heroLines = heroLineWords.map((line) =>
     margin-right: 0.26em;
   }
 
+  /* The scattered swatch layer sits over the headline block rather than
+     inside its text flow - absolutely positioned within .hero__text, so
+     each card's top/left is a position on the block, not a position in
+     a sentence. aria-hidden and pointer-events: none on the layer
+     itself (purely decorative, see the note above the data); each card
+     re-enables pointer-events so its own hover still answers. */
+  .hero__swatches {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
   /* A slow focus-pull rather than a rise - each word starts slightly
      enlarged and soft, then sharpens and settles into place, like a
      camera finding focus. No vertical motion at all, so it reads as a
@@ -297,54 +306,43 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  /* The one spot the hero splices small physical-feeling objects into
-     the sentence - purely decorative (see the note above the data), so
-     no hover state or affordance to imply otherwise. Same focus-pull as
-     the words around it, so the whole line reads as one wave rather
-     than two different effects running side by side. */
-  .hero__word--icon {
-    position: relative;
-    top: -0.05em;
-    vertical-align: middle;
-    margin-right: 0.14em;
-    opacity: 0;
-    filter: blur(10px);
-    transform: scale(1.14);
-    animation: hero-word-in 950ms var(--ease-entrance) forwards;
-  }
-
-  /* Tightens the gap on the word right before an icon too (not just the
-     icon's own trailing gap above) - an icon slotted between two words
-     turns what used to be one gap into two, and reclaiming space on both
-     sides is what buys this image enough room to read clearly without
-     pushing its line onto a second row. */
-  .hero__word:has(+ .hero__word--icon) {
-    margin-right: 0.14em;
-  }
-
   /* A small bordered card, not a gradient blob - a flat tinted
      background, a single-ink silhouette and a hard offset shadow, so
-     the four read as a handful of swatches or postcards dropped into
-     the sentence, like a curated moodboard rather than one UI icon
-     style repeated four times. A resting tilt per card, not
-     dead-straight, so the set reads as loosely scattered rather than a
-     row of identical boxes. */
+     the four read as a handful of swatches or postcards scattered over
+     the headline rather than a repeated UI icon. Each sits at its own
+     top/left (set per-card above) and its own resting tilt via
+     --swatch-rotate, so the set reads as loosely dropped into place,
+     not aligned to a grid. Fades/scales in like the words, on its own
+     delay well after the text has settled, so it reads as a second,
+     later beat rather than racing the sentence. */
   .hero__swatch {
-    display: inline-flex;
+    position: absolute;
+    top: var(--swatch-top);
+    left: var(--swatch-left);
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 1.55em;
-    height: 1.55em;
-    margin-inline: 0.16em;
+    pointer-events: auto;
     border: 1.5px solid var(--color-text);
     border-radius: var(--radius-media);
-    box-shadow: 2.5px 3px 0 0 var(--color-text);
+    box-shadow: 3px 4px 0 0 var(--color-text);
+    opacity: 0;
+    --swatch-scale: 1;
+    transform: rotate(var(--swatch-rotate)) scale(calc(var(--swatch-scale) * 0.82));
+    animation: hero-swatch-in 700ms var(--ease-entrance) forwards;
     transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   }
 
+  @keyframes hero-swatch-in {
+    to {
+      opacity: 1;
+      transform: rotate(var(--swatch-rotate)) scale(var(--swatch-scale));
+    }
+  }
+
   .hero__swatch-art {
-    width: 62%;
-    height: 62%;
+    width: 56%;
+    height: 56%;
     color: var(--color-text);
     fill: currentColor;
     overflow: visible;
@@ -352,22 +350,18 @@ const heroLines = heroLineWords.map((line) =>
 
   .hero__swatch--coffee {
     background: #e7c9a0;
-    transform: rotate(-7deg);
   }
 
   .hero__swatch--pen {
     background: color-mix(in srgb, var(--color-accent) 45%, #f1eee8);
-    transform: rotate(8deg);
   }
 
   .hero__swatch--layers {
     background: #bcccb0;
-    transform: rotate(-5deg);
   }
 
   .hero__swatch--controller {
     background: #aec2d4;
-    transform: rotate(6deg);
   }
 
   /* One shared gesture for all four: the card lifts and straightens, its
@@ -377,16 +371,15 @@ const heroLines = heroLineWords.map((line) =>
      to answer, so nothing here is the only way to notice these are
      illustrations, just a bonus for lingering. */
   @media (hover: hover) and (pointer: fine) {
-    .hero__word--icon:hover .hero__swatch,
-    .hero__word--icon:focus-visible .hero__swatch {
-      transform: rotate(0deg) translateY(-3px);
-      box-shadow: 3.5px 5px 0 0 var(--color-text);
+    .hero__swatch:hover,
+    .hero__swatch:focus-visible {
+      transform: rotate(0deg) scale(var(--swatch-scale)) translateY(-3px);
+      box-shadow: 4px 6px 0 0 var(--color-text);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__word-text,
-    .hero__word--icon {
+    .hero__word-text {
       animation: none;
       opacity: 1;
       filter: none;
@@ -394,6 +387,9 @@ const heroLines = heroLineWords.map((line) =>
     }
 
     .hero__swatch {
+      animation: none;
+      opacity: 1;
+      transform: rotate(var(--swatch-rotate)) scale(var(--swatch-scale));
       transition: none;
     }
   }
@@ -428,25 +424,27 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  @media (max-width: 768px) {
-    /* The 4 hard line breaks are deliberate at the hero's full desktop
-       width, but forcing each onto its own block here just means each
-       one wraps again inside a much narrower column - and that second,
-       unplanned wrap is what was stranding single words ("designer",
-       "product") alone on their own line. Letting the lines run
-       together as one inline flow instead hands all wrapping to the
-       browser, so breaks land wherever the words actually fit. */
-    .hero__line {
-      display: inline;
+  @media (max-width: 640px) {
+    /* The scattered absolute layout is tuned to this exact copy's line
+       widths at the desktop column width - once the lines rewrap at a
+       narrower width (and the headline's own font-size drops below),
+       every one of those tuned positions goes stale and starts
+       colliding with text again. Rather than chase a second set of
+       per-line measurements for every width, the cards fall back to an
+       ordinary wrapped row below the headline here - same escape hatch
+       the About page's floating mementos use at their own breakpoint. */
+    .hero__swatches {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-5);
     }
 
-    /* The swatches are taller and heavier than the old slim icons (a
-       border plus a hard offset shadow), and at this width the lines
-       wrap freely rather than breaking where `.hero__line` says to -
-       without extra breathing room a swatch that lands mid-wrap
-       overlaps the line below it. */
-    .hero__headline {
-      line-height: 1.55;
+    .hero__swatch {
+      position: static;
+      top: auto;
+      left: auto;
     }
   }
 
