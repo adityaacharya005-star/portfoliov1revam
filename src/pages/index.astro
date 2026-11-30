@@ -282,6 +282,26 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     color: var(--hero-ink);
   }
 
+  /* Plus Jakarta Sans and Newsreader italic don't read the same size at
+     the same declared font-size - measured (canvas text metrics,
+     lowercase x-height only): Plus Jakarta Sans's x-height is ~25px at
+     44px font-size, Newsreader italic's is ~20px at the same 44px.
+     x-height is what actually drives perceived text size, so at a
+     shared font-size "a product designer" (both its lines sans) reads
+     about 25% bigger than the italic lines beside it.
+
+     Scoped to row 2's text specifically (the only fully-sans text
+     group - .hero__group--right only ever matches it), not every sans
+     line: applying this 0.8x (20/25) correction to .hero__line--sans
+     generally was tried first, but it also shrank "Hi, it's" against
+     its own paired line "Aditya," (italic, unaffected) - those two
+     were never the complaint and read fine together at one size; only
+     row 2, standing alone as a same-size sans block next to two all-
+     italic rows, needed the correction. */
+  .hero__group--right .hero__line--sans {
+    font-size: clamp(1.8rem, 1.48rem + 1.04vw, 2.2rem);
+  }
+
   .hero__line--italic {
     font-family: 'Newsreader', var(--font-serif);
     font-style: italic;
