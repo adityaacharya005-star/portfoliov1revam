@@ -6,148 +6,147 @@ import Contact from '../components/Contact.astro';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 
-// Word-by-word reveal matching gsap.com/text's own hero: each word
-// scrambles through random characters before settling on the real text
-// - a slow focus-pull, not a rise, staggered into one continuous wave.
-//
-// A real CSS grid now, not five absolutely-positioned cards floating
-// over a paragraph - the reference's own composition (pixel-measured
-// off its source image with a connected-component scan: five tiles,
-// plain rectangles, specific widths) becomes three independent row-
-// bands, each its own small grid, rather than one shared 12-column
-// grid. A single shared grid was tried first: it needed dedicated
-// "gap" columns wherever two bands' items didn't line up, but those
-// same columns were also load-bearing width for a tile in the *other*
-// band (col 6 was both "the gap next to g2" and "a fifth of g3's
-// width") - so a flat gap on top of them measured out to nearly 3x the
-// reference's actual ~3.7-4% gutter. Three independent bands sidestep
-// that entirely: each tile keeps its exact measured percentage, each
-// band's own column-gap is the real, un-doubled reference figure, and
-// the bands still line up with each other because they share the same
-// outer margin, not because they share column tracks.
-type HeroWord = { text: string; variant?: 'em' | 'muted' };
-interface HeroBand {
-  id: 'band-1' | 'band-2' | 'band-3';
-  // Left-to-right order of this row's items - a text group and one or
-  // two tiles, in whichever order they actually sit in the reference.
-  items: ({ type: 'text'; lines: HeroWord[][]; widthFr: number } | { type: 'tile'; id: HeroTileKind; widthFr: number })[];
-}
-type HeroTileKind = 'coffee' | 'pen' | 'layers' | 'star' | 'controller';
+// A literal 3-row by 3-column modular grid, built fresh to an exact
+// brief (typography, colour, card styling and per-cell placement all
+// specified down to the hex value and aspect ratio) rather than
+// reverse-engineered from a reference image. Nine cells, row-major
+// order: three text blocks, five "neo-retro" tactile cards, one
+// decorative dot stack.
+type HeroWord = { text: string };
+type HeroTextStyle = 'sans' | 'italic' | 'italic-muted';
+type HeroCardIcon = 'lizard' | 'coffee' | 'layers' | 'camera' | 'citrus';
 
-// Group 2 ("isn't plain." in the reference) sits in a narrow gap between
-// two tiles - at this column width, "a product designer with roots in
-// UI/UX" doesn't fit without wrapping far past the gap's two rows.
-// Condensed to "a product designer", the title every case study uses,
-// the same economy as the reference's own two short words.
-//
-// widthFr on a tile is its exact measured percentage (so it stays
-// precise); widthFr on a text group is just "whatever's left" (100
-// minus its row's tile widths) - text doesn't need to hit a measured
-// figure, only to have reasonable room.
-const heroBands: HeroBand[] = [
+interface HeroTextCell {
+  kind: 'text';
+  lines: { style: HeroTextStyle; words: HeroWord[] }[];
+}
+interface HeroCardCell {
+  kind: 'card';
+  bg: 'sage' | 'tan';
+  aspect: string;
+  icon: HeroCardIcon;
+}
+interface HeroDotsCell {
+  kind: 'dots';
+}
+type HeroCell = HeroTextCell | HeroCardCell | HeroDotsCell;
+
+const heroCells: HeroCell[] = [
+  // Row 1
   {
-    id: 'band-1',
-    items: [
-      { type: 'text', widthFr: 51.8, lines: [[{ text: 'Hi,' }, { text: "it's" }], [{ text: 'Aditya,', variant: 'em' }]] },
-      { type: 'tile', id: 'coffee', widthFr: 29 },
-      { type: 'tile', id: 'pen', widthFr: 19.2 },
+    kind: 'text',
+    lines: [
+      { style: 'sans', words: [{ text: 'Hi,' }, { text: "it's" }] },
+      { style: 'italic', words: [{ text: 'Aditya,' }] },
     ],
   },
+  { kind: 'card', bg: 'sage', aspect: '4 / 3', icon: 'lizard' },
+  { kind: 'card', bg: 'tan', aspect: '1 / 1', icon: 'coffee' },
+  // Row 2
+  { kind: 'card', bg: 'sage', aspect: '16 / 9', icon: 'layers' },
   {
-    id: 'band-2',
-    items: [
-      { type: 'tile', id: 'layers', widthFr: 36.9 },
-      { type: 'text', widthFr: 48.1, lines: [[{ text: 'a' }, { text: 'product' }], [{ text: 'designer' }]] },
-      { type: 'tile', id: 'star', widthFr: 15 },
+    kind: 'text',
+    lines: [
+      { style: 'sans', words: [{ text: 'a' }, { text: 'product' }] },
+      { style: 'sans', words: [{ text: 'designer' }] },
     ],
   },
+  { kind: 'card', bg: 'tan', aspect: '3 / 4', icon: 'camera' },
+  // Row 3
   {
-    id: 'band-3',
-    items: [
-      {
-        type: 'text',
-        widthFr: 71,
-        lines: [
-          [{ text: 'who', variant: 'muted' }, { text: 'builds', variant: 'muted' }],
-          [{ text: 'for', variant: 'muted' }, { text: 'impact.', variant: 'muted' }],
-        ],
-      },
-      { type: 'tile', id: 'controller', widthFr: 29 },
+    kind: 'text',
+    lines: [
+      { style: 'italic-muted', words: [{ text: 'who' }, { text: 'builds' }] },
+      { style: 'italic-muted', words: [{ text: 'for' }, { text: 'impact.' }] },
     ],
   },
+  { kind: 'card', bg: 'sage', aspect: '4 / 3', icon: 'citrus' },
+  { kind: 'dots' },
 ];
 
 let heroWordIndex = 0;
-let heroTileIndex = 0;
-const heroBandsWithDelay = heroBands.map((band) => ({
-  id: band.id,
-  items: band.items.map((item) =>
-    item.type === 'text'
-      ? { ...item, lines: item.lines.map((line) => line.map((word) => ({ ...word, delay: 100 + heroWordIndex++ * 60 }))) }
-      : { ...item, delay: 620 + heroTileIndex++ * 60 },
-  ),
-}));
+let heroCardIndex = 0;
+const heroCellsWithDelay = heroCells.map((cell) => {
+  if (cell.kind === 'text') {
+    return { ...cell, lines: cell.lines.map((line) => ({ ...line, words: line.words.map((w) => ({ ...w, delay: 100 + heroWordIndex++ * 60 })) })) };
+  }
+  if (cell.kind === 'card') {
+    return { ...cell, delay: 620 + heroCardIndex++ * 70 };
+  }
+  return { ...cell, delay: 620 + heroCardIndex * 70 };
+});
 ---
 
 <Base title="Home">
   <section class="hero wrapper">
     <h1 class="hero__headline">
-      {heroBandsWithDelay.map((band) => (
-        <div class={`hero__band hero__band--${band.id}`} style={`grid-template-columns: ${band.items.map((item) => `${item.widthFr}fr`).join(' ')};`}>
-          {band.items.map((item) =>
-            item.type === 'text' ? (
-              <div class="hero__group">
-                {item.lines.map((line) => (
-                  <span class="hero__line">{line.map((word) => (
-                      <span class="hero__word">
-                        {word.variant === 'em' ? (
-                          <em class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
-                        ) : word.variant === 'muted' ? (
-                          <em class="hero__muted-em hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
-                        ) : (
-                          <span class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</span>
-                        )}
-                      </span>
-                    ))}</span>
-                ))}
-              </div>
-            ) : (
-              <span class={`hero__tile hero__tile--${item.id}`} aria-hidden="true" style={`animation-delay: ${item.delay}ms`}>
-                <svg viewBox="0 0 48 48" class="hero__tile-art">
-                  {item.id === 'coffee' ? (
+      <div class="hero__grid">
+        {heroCellsWithDelay.map((cell) =>
+          cell.kind === 'text' ? (
+            <div class="hero__cell hero__cell--text">
+              {cell.lines.map((line) => (
+                <span class={`hero__line hero__line--${line.style}`}>{line.words.map((word) => (
+                    <span class="hero__word">
+                      <span class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</span>
+                    </span>
+                  ))}</span>
+              ))}
+            </div>
+          ) : cell.kind === 'card' ? (
+            <div class="hero__cell hero__cell--card">
+              <span
+                class={`hero__card hero__card--${cell.bg}`}
+                style={`aspect-ratio: ${cell.aspect}; animation-delay: ${cell.delay}ms;`}
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 48 48" class="hero__card-art">
+                  {cell.icon === 'lizard' ? (
+                    <g>
+                      <path d="M14 30 Q8 30 8 24 Q8 18 14 18 Q18 14 24 16 Q30 12 36 16 Q40 18 38 22 Q36 24 32 22 Q30 26 24 24 Q18 28 14 30 Z" />
+                      <path d="M38 22 Q44 24 42 30 Q40 34 36 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                      <circle cx="34.5" cy="17.5" r="1.6" fill={`var(--hero-${cell.bg})`} />
+                    </g>
+                  ) : cell.icon === 'coffee' ? (
                     <g>
                       <rect x="7" y="5" width="34" height="10" rx="5" />
                       <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
                       <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
                     </g>
-                  ) : item.id === 'pen' ? (
-                    <g transform="rotate(-35 24 24)">
-                      <rect x="19" y="3" width="10" height="5" rx="2" />
-                      <rect x="20" y="7" width="8" height="26" rx="2" />
-                      <path d="M20 33 H28 L24 45 Z" />
-                    </g>
-                  ) : item.id === 'layers' ? (
+                  ) : cell.icon === 'layers' ? (
                     <g>
-                      <rect x="11" y="22" width="26" height="18" rx="4" transform="rotate(-4 24 31)" opacity="0.55" />
-                      <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
-                      <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
+                      <rect x="8" y="26" width="28" height="12" rx="4" fill="#5B6359" transform="rotate(-3 22 32)" />
+                      <rect x="10" y="17" width="28" height="12" rx="4" fill="#2C302B" transform="rotate(2 24 23)" />
+                      <rect x="9" y="8" width="28" height="12" rx="4" fill="#111111" transform="rotate(-2 23 14)" />
                     </g>
-                  ) : item.id === 'controller' ? (
+                  ) : cell.icon === 'camera' ? (
                     <g>
-                      <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
-                      <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
-                      <circle cx="32" cy="22" r="2.1" />
-                      <circle cx="37" cy="27" r="2.1" />
+                      <rect x="6" y="18" width="36" height="20" rx="3" />
+                      <rect x="19" y="11" width="10" height="7" rx="2" />
+                      <rect x="32" y="21" width="4.5" height="3.5" rx="1" fill={`var(--hero-${cell.bg})`} />
+                      <circle cx="22" cy="28" r="8.5" fill="none" stroke="currentColor" stroke-width="3.4" />
+                      <circle cx="22" cy="28" r="2.6" />
                     </g>
                   ) : (
-                    <path d="M24 5 L28.5 18.5 H42.5 L31 27 L35.5 40.5 L24 32 L12.5 40.5 L17 27 L5.5 18.5 H19.5 Z" />
+                    <g fill="none" stroke="currentColor" stroke-linecap="round">
+                      <circle cx="24" cy="24" r="15.5" stroke-width="2.6" />
+                      <path d="M24 8.5 V39.5 M8.5 24 H39.5 M13.4 13.4 L34.6 34.6 M34.6 13.4 L13.4 34.6" stroke-width="2" />
+                    </g>
                   )}
                 </svg>
               </span>
-            ),
-          )}
-        </div>
-      ))}
+            </div>
+          ) : (
+            <div class="hero__cell hero__cell--dots" aria-hidden="true">
+              <span class="hero__dots">
+                <span class="hero__dot" style={`animation-delay: ${cell.delay}ms`} />
+                <span class="hero__dot" style={`animation-delay: ${cell.delay + 70}ms`} />
+                <span class="hero__dot" style={`animation-delay: ${cell.delay + 140}ms`} />
+                <span class="hero__dot" style={`animation-delay: ${cell.delay + 210}ms`} />
+              </span>
+            </div>
+          ),
+        )}
+      </div>
     </h1>
     <span class="hero__scroll-cue" aria-hidden="true" data-scroll-cue>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -192,10 +191,11 @@ const heroBandsWithDelay = heroBands.map((band) => ({
 
 <style>
   .hero {
-    /* The grid carries its own internal rhythm now, so this just gives
-       it generous, consistent outer air - the wrapper already centres
-       it at a 1200px max-width with 76px of side padding, so this is
-       purely the vertical block. */
+    /* The grid carries its own internal rhythm, so this just gives it
+       generous, consistent outer air - the wrapper already centres it
+       at a 1200px max-width with 76px of side padding; .hero__grid
+       below caps itself narrower still (1000px) and centres again
+       inside that. */
     padding-block: var(--space-10) var(--space-9);
     margin-top: var(--space-6);
     display: flex;
@@ -244,76 +244,64 @@ const heroBandsWithDelay = heroBands.map((band) => ({
     }
   }
 
-  /* Sans-led, not serif-led: the reference's own hero (yinyeeho.com)
-     sets its whole headline in a sans (Inter Tight) and keeps a serif
-     only as a rare italic accent (Cormorant Garamond) - never the
-     headline's own face. A big serif display here would read as the
-     generic "warm cream + serif hero" AI-portfolio default rather
-     than this site's own system, so --font-sans carries the line and
-     the em/muted-em words below stay the one deliberate serif beat.
-
-     Three independent row-bands (band-1/2/3), not one shared grid: a
-     single shared grid needed dedicated "gap" columns wherever two
-     bands' items didn't line up, but those same columns were also
-     load-bearing width for a tile in the *other* band - col 6 was both
-     "the gap next to g2" and "a fifth of g3's width" - so a flat
-     column-gap on top of them measured out to nearly 3x the
-     reference's actual ~3.7-4% gutter. Each band below is its own
-     small grid instead: its item widths are its own tiles' exact
-     measured percentages (text just takes whatever's left), and its
-     own column-gap is the real, un-doubled reference figure. The bands
-     still line up with each other because they share this same
-     container, not because they share column tracks. */
+  /* Built fresh to an exact brief rather than off a reference image:
+     a literal 3x3 modular grid, its typography, colours and card
+     styling specified down to the hex value. Variables scoped to this
+     one component (not the site's own --color-text/--color-muted,
+     which are a near-black and a mid-grey a few points off this
+     brief's own #181816/#5A5854) so nothing elsewhere on the site
+     shifts. --hero-icon-ink is the icons' own flatter #111111, kept
+     distinct from the card borders/shadows' #181816. */
   .hero__headline {
+    display: block;
+    width: 100%;
+  }
+
+  .hero__grid {
+    --hero-ink: #181816;
+    --hero-muted: #5a5854;
+    --hero-sage: #bfcfbb;
+    --hero-tan: #e4c59e;
+    --hero-cream: #f3f0e8;
+    --hero-icon-ink: #111111;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+
+  .hero__cell--text {
     display: flex;
     flex-direction: column;
-    /* The reference's own gutter between its two tile rows is 4.9% of
-       its source image's height - 4.42% once normalised to its width,
-       since this grid's own height comes from its content and a
-       percentage row-gap has nothing definite to resolve against here.
-       2.9rem is that same figure as a fixed value, calibrated to this
-       grid's actual width inside the site's 1200px wrapper. No extra
-       padding-inline here: the reference's own tile percentages are
-       measured against its full image width (margins included), and
-       this grid's container is the wrapper's own already-margined
-       content box - an additional inset here would double the margin
-       and undersize every tile by the same amount (confirmed: it was
-       shrinking every tile by a uniform ~20%, matching the ~13.5% of
-       width the padding was removing twice over). */
-    row-gap: 2.9rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-hero);
-    line-height: var(--leading-tight);
-    font-style: normal;
-  }
-
-  .hero__headline em {
-    font-family: var(--font-serif);
-    font-style: italic;
-    color: var(--color-text);
-  }
-
-  .hero__headline .hero__muted-em {
-    color: var(--color-muted);
-  }
-
-  /* Each band's own grid-template-columns is set inline per item (its
-     widthFr from the data above), so widths come straight from the
-     reference's own measurements; column-gap here is the one number
-     tuned to match its measured gutter directly, with nothing else
-     competing for that same track. */
-  .hero__band {
-    display: grid;
-    align-items: start;
-    column-gap: 4%;
-  }
-
-  .hero__group {
-    align-self: start;
+    justify-content: center;
   }
 
   .hero__line {
     display: block;
+    font-size: clamp(3rem, 2.5rem + 1vw, 3.5rem);
+    line-height: 1.1;
+  }
+
+  .hero__line--sans {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--hero-ink);
+  }
+
+  .hero__line--italic {
+    font-family: 'Newsreader', var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--hero-ink);
+  }
+
+  .hero__line--italic-muted {
+    font-family: 'Newsreader', var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--hero-muted);
   }
 
   .hero__word {
@@ -345,88 +333,106 @@ const heroBandsWithDelay = heroBands.map((band) => ({
     }
   }
 
-  /* A flat rectangular card, not a gradient blob and not tilted - the
-     reference's own five tiles are plain axis-aligned rectangles, so
-     these are too. Each fills its grid cell (the default stretch), so
-     its size comes from the grid, the same as the text groups - that's
-     the "aligns perfectly" part, not a coincidence of tuned numbers.
-     Fades/scales in like the words, on its own delay well after the
-     text has settled, so it reads as a second, later beat rather than
-     racing the sentence. */
-  .hero__tile {
+  /* align-items: start, not the flex default (stretch) - without this,
+     a short card (the 16:9 or 4:3 ones) gets stretched tall enough to
+     match whichever card is tallest in its row (the 3:4 portrait one),
+     overriding its own aspect-ratio entirely. */
+  .hero__cell--card {
+    display: flex;
+    align-items: start;
+  }
+
+  /* Neo-retro tactile card: 6px rounded corners, a crisp 1px border and
+     a hard, zero-blur offset shadow - no soft drop-shadow blur anywhere
+     here, the one deliberate departure from the rest of the site's own
+     shadow system. Fills its cell's width, with its own aspect-ratio
+     fixing its height (set per-card above), rather than filling the
+     grid row's full height. */
+  .hero__card {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--color-text);
+    border: 1px solid var(--hero-ink);
     border-radius: var(--radius-media);
-    box-shadow: 3px 4px 0 0 var(--color-text);
+    box-shadow: 3px 4px 0 0 var(--hero-ink);
     opacity: 0;
     transform: scale(0.9);
-    animation: hero-tile-in 700ms var(--ease-entrance) forwards;
+    animation: hero-card-in 700ms var(--ease-entrance) forwards;
     transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   }
 
-  @keyframes hero-tile-in {
+  @keyframes hero-card-in {
     to {
       opacity: 1;
       transform: scale(1);
     }
   }
 
-  .hero__tile-art {
-    width: 40%;
-    height: 40%;
-    color: var(--color-text);
+  .hero__card--sage {
+    background: var(--hero-sage);
+  }
+
+  .hero__card--tan {
+    background: var(--hero-tan);
+  }
+
+  .hero__card-art {
+    width: 38%;
+    height: 38%;
+    color: var(--hero-icon-ink);
     fill: currentColor;
     overflow: visible;
   }
 
-  .hero__tile--coffee {
-    background: #e7c9a0;
-  }
-
-  .hero__tile--pen {
-    background: color-mix(in srgb, var(--color-accent) 45%, #f1eee8);
-  }
-
-  .hero__tile--layers {
-    background: #bcccb0;
-  }
-
-  .hero__tile--controller {
-    background: #aec2d4;
-  }
-
-  .hero__tile--star {
-    background: #d9a86a;
-  }
-
-  /* One shared gesture for all five: the card lifts slightly, its
-     shadow stretching out beneath it, like picking a postcard up off a
-     table - rather than a different trick per icon, so the set reads as
-     one disciplined idea. Mouse/trackpad only: a touch tap has no hover
-     to answer, so nothing here is the only way to notice these are
+  /* One shared gesture for all five: the card lifts slightly, its hard
+     shadow stretching to match, like picking a postcard up off a table
+     - rather than a different trick per icon, so the set reads as one
+     disciplined idea. Mouse/trackpad only: a touch tap has no hover to
+     answer, so nothing here is the only way to notice these are
      illustrations, just a bonus for lingering. */
   @media (hover: hover) and (pointer: fine) {
-    .hero__tile:hover,
-    .hero__tile:focus-visible {
+    .hero__card:hover,
+    .hero__card:focus-visible {
       transform: translateY(-3px);
-      box-shadow: 4px 6px 0 0 var(--color-text);
+      box-shadow: 4px 6px 0 0 var(--hero-ink);
     }
   }
 
+  .hero__cell--dots {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .hero__dots {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hero__dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--hero-muted);
+    background: var(--hero-cream);
+    opacity: 0;
+    transform: scale(0.6);
+    animation: hero-card-in 500ms var(--ease-entrance) forwards;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .hero__word-text {
+    .hero__word-text,
+    .hero__card,
+    .hero__dot {
       animation: none;
       opacity: 1;
       filter: none;
       transform: none;
     }
 
-    .hero__tile {
-      animation: none;
-      opacity: 1;
-      transform: none;
+    .hero__card {
       transition: none;
     }
   }
@@ -461,36 +467,29 @@ const heroBandsWithDelay = heroBands.map((band) => ({
     }
   }
 
-  @media (max-width: 640px) {
-    /* Each band's own fr-weighted columns are tuned to the desktop
-       width - at this width they'd squeeze the tiles too thin. Each
-       band collapses into its own small two-column grid instead: its
-       text full-width on top (order: -1 puts it first regardless of
-       which band it is - band 2's tile normally comes before its text
-       in source order, for the desktop left-to-right layout), its own
-       tile(s) side by side underneath - a clean two-column grid per
-       band, stacked, rather than a literal shrink of the desktop
-       fr-widths. */
-    .hero__headline {
-      row-gap: var(--space-5);
-      padding-inline: var(--space-4);
-    }
-
-    .hero__band {
-      grid-template-columns: repeat(2, 1fr) !important;
-      column-gap: var(--space-3);
-      row-gap: var(--space-3);
-    }
-
-    .hero__group {
-      order: -1;
-      grid-column: 1 / -1;
+  @media (max-width: 768px) {
+    /* The 3x3 grid collapses to two columns here, same cells in the
+       same row-major order - a card's aspect-ratio keeps its shape, it
+       just gets narrower along with its column. */
+    .hero__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
   }
 
   @media (max-width: 480px) {
-    .hero__headline {
+    /* And to one column below that, where even two across would make
+       the 3:4 and 1:1 cards too small to read their own icon. */
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__line {
       font-size: 2.25rem;
+    }
+
+    .hero__cell--dots {
+      justify-content: flex-start;
     }
 
     .works__header {
