@@ -161,7 +161,7 @@ const mementos = [
     img: moviesImg,
     alt: 'Se7en, Dune: Part Two, Prisoners and Ra.One DVD cases',
     message: 'Se7en, Dune: Part Two, Prisoners, Ra.One. The way these move taught me to sequence a flow.',
-    top: '56%',
+    top: '62%',
     left: '2%',
     rotate: 5,
     // Measured against the walkman/games art, not eyeballed: each PNG
@@ -178,7 +178,7 @@ const mementos = [
     img: footballImg,
     alt: 'A pair of football boots',
     message: 'Reading a formation mid-game and mapping a user flow use the same muscle. I notice the pattern before the detail.',
-    top: '58%',
+    top: '66%',
     left: '50%',
     rotate: -6,
     width: 152,
@@ -932,9 +932,13 @@ const mementos = [
      match. Each item's own position/size/tilt is data-driven (the
      --m-* custom properties set inline above), so this block is just
      the shared behaviour: the float, the hover lift, the tooltip. */
+  /* 525px, not 320 - closes the gap this column used to leave below
+     Tools, before the left column (Bio/Skills) ran out, by using the
+     same real estate rather than leaving it to the quote's own
+     spacing to cover. */
   .about__mementos {
     position: relative;
-    height: 320px;
+    height: 525px;
     margin-top: var(--space-6);
   }
 
