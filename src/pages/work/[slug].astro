@@ -421,8 +421,17 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
       if (e.target === lightbox) lightbox.close();
     });
     lightbox.addEventListener('close', () => {
-      lightboxImage.src = '';
+      // Focus restoration is never delayed - only clearing the image
+      // waits, so the 250ms exit fade shows the actual photo settling
+      // away instead of the frame going blank mid-transition.
       trigger?.focus();
+      if (prefersReducedMotion) {
+        lightboxImage.src = '';
+      } else {
+        window.setTimeout(() => {
+          lightboxImage.src = '';
+        }, 260);
+      }
     });
   }
 
@@ -530,6 +539,32 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     });
   }
 
+  // Shared by both toggles below: a straight img.src swap is a hard
+  // flash on content a reader is actively comparing before/after. A
+  // brief fade-to-nothing, then the source swap, then fade back in
+  // reads as a deliberate crossfade without restructuring every
+  // screenshot in the markdown into a stacked image pair. The
+  // double rAF before fading back in gives the browser a frame to
+  // actually paint the newly-set source first, so the fade-in never
+  // races the decode and shows a half-blank frame.
+  const swapImageSource = (img: HTMLImageElement, source: string | undefined) => {
+    if (!source) return;
+    if (prefersReducedMotion) {
+      img.src = source;
+      return;
+    }
+    img.style.transition = 'opacity 180ms var(--ease-standard)';
+    img.style.opacity = '0';
+    window.setTimeout(() => {
+      img.src = source;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          img.style.opacity = '1';
+        });
+      });
+    }, 180);
+  };
+
   // NeoOS dark-mode toggles: each button flips every screenshot in its
   // own figure between its light and dark export, so a reader compares
   // a whole set of screens at once instead of one image at a time.
@@ -542,10 +577,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
       const isDark = toggle.getAttribute('aria-pressed') === 'true';
       const next = !isDark;
       toggle.setAttribute('aria-pressed', String(next));
-      images.forEach((img) => {
-        const source = next ? img.dataset.dark : img.dataset.light;
-        if (source) img.src = source;
-      });
+      images.forEach((img) => swapImageSource(img, next ? img.dataset.dark : img.dataset.light));
     });
   });
 
@@ -561,10 +593,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
       const isFlat = toggle.getAttribute('aria-pressed') === 'true';
       const next = !isFlat;
       toggle.setAttribute('aria-pressed', String(next));
-      images.forEach((img) => {
-        const source = next ? img.dataset.styleFlat : img.dataset.styleDefault;
-        if (source) img.src = source;
-      });
+      images.forEach((img) => swapImageSource(img, next ? img.dataset.styleFlat : img.dataset.styleDefault));
     });
   });
   });
@@ -1148,10 +1177,55 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     max-width: min(92vw, 1400px);
     max-height: 92vh;
     overscroll-behavior: contain;
+    /* A modal is exempt from "animate from the trigger" - it just
+       needs to not snap in and out of existence. allow-discrete on
+       overlay/display keeps the dialog actually painted (not
+       display: none) for the length of the opacity/transform
+       transition in both directions, so showModal()/close() fade and
+       settle instead of popping. */
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 250ms var(--ease-standard),
+      transform 250ms var(--ease-standard),
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+  }
+
+  .lightbox[open] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
   }
 
   .lightbox::backdrop {
     background: rgba(17, 17, 17, 0.72);
+    opacity: 0;
+    transition: opacity 250ms var(--ease-standard),
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+  }
+
+  .lightbox[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .lightbox[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox,
+    .lightbox::backdrop {
+      transition: none;
+    }
   }
 
   .lightbox__image {
