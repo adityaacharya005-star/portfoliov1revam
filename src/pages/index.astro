@@ -14,57 +14,68 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
 // every case study and the About page, rather than "experience
 // designer" - a title this site doesn't actually use anywhere else.
 type HeroWord = { text: string; variant?: 'em' | 'muted' };
+interface HeroLineDef {
+  words: HeroWord[];
+  // The reference's own text isn't one uniform left-aligned paragraph -
+  // it's three short flush-left/indented groups of two lines each
+  // ("Your/space", "isn't/plain.", "It's/curated."), each group's shape
+  // and position chosen so its own lines never run under a tile. This
+  // sentence is split into the same three groups (splitting "Hi, it's
+  // Aditya," and "who builds for impact." into their own two-line
+  // groups, same as the reference splits its lines) so the same thing
+  // is true here: group 2 is indented clear of the large tile on the
+  // left, and groups 1 and 3 stay short enough to end before the tiles
+  // beside them.
+  group: 1 | 2 | 3;
+}
 
-const heroLineWords: HeroWord[][] = [
-  [{ text: "Hi," }, { text: "it's" }, { text: 'Aditya,', variant: 'em' }],
-  [{ text: 'a' }, { text: 'product' }, { text: 'designer' }],
-  [{ text: 'with' }, { text: 'roots' }, { text: 'in' }, { text: 'UI/UX' }],
-  [
-    { text: 'who', variant: 'muted' },
-    { text: 'builds', variant: 'muted' },
-    { text: 'for', variant: 'muted' },
-    { text: 'impact.', variant: 'muted' },
-  ],
+// Group 2's gap is narrow - bounded by the large tile on the left and
+// the "star" tile on the right (measured: about 31% of the column wide)
+// - too narrow for "a product designer with roots in UI/UX" at this
+// size without wrapping onto enough lines to run into the tiles above
+// and below it too. Condensed to the two words that matter most ("the
+// title every case study uses, see the note above), the same economy
+// as the reference's own middle row (two short words: "isn't"/"plain.").
+const heroLineDefs: HeroLineDef[] = [
+  { words: [{ text: 'Hi,' }, { text: "it's" }], group: 1 },
+  { words: [{ text: 'Aditya,', variant: 'em' }], group: 1 },
+  { words: [{ text: 'a' }, { text: 'product' }], group: 2 },
+  { words: [{ text: 'designer' }], group: 2 },
+  { words: [{ text: 'who', variant: 'muted' }, { text: 'builds', variant: 'muted' }], group: 3 },
+  { words: [{ text: 'for', variant: 'muted' }, { text: 'impact.', variant: 'muted' }], group: 3 },
 ];
 
 let heroWordIndex = 0;
-const heroLines = heroLineWords.map((line) =>
-  line.map((word) => ({ ...word, delay: 100 + heroWordIndex++ * 60 })),
-);
+const heroLines = heroLineDefs.map((line, i) => ({
+  group: line.group,
+  isGroupStart: i === 0 || heroLineDefs[i - 1].group !== line.group,
+  words: line.words.map((word) => ({ ...word, delay: 100 + heroWordIndex++ * 60 })),
+}));
 
-// Scattered swatch cards - not tucked inline between words, but laid
-// over the headline block like a handful of postcards dropped onto a
-// page: different sizes, different heights, a couple bleeding past the
-// text's own right edge, each sitting near (not on top of) the line it
-// keys off. Two personal (a coffee cup, a game controller) and two
-// design-tool (a pencil, a stack of layers) silhouettes - a purely
-// decorative set, same reasoning as before: a real per-project link
-// here gave a visitor a navigational control with no visible affordance
-// until hover and none at all on touch, duplicating what the Selected
-// Works grid right below already does with full context.
-type HeroSwatchKind = 'coffee' | 'pen' | 'layers' | 'controller';
+// Five flat rectangular swatch cards, laid over the headline block -
+// not tucked inline between words, not rotated. Every top/left/width/
+// height below is lifted directly from the reference image itself: it
+// was pixel-measured with a connected-component scan (each tile reads
+// as a near-fully-filled, high-fill-ratio rectangle against the cream
+// background, distinct from the lower-fill-ratio text glyphs), so these
+// are the reference's own five tile positions and sizes, as percentages
+// of its frame, carried over as-is rather than redrawn from memory.
+type HeroSwatchKind = 'coffee' | 'pen' | 'layers' | 'controller' | 'star';
 interface HeroSwatch {
   icon: HeroSwatchKind;
   top: string;
   left: string;
-  rotate: number;
-  size: number;
+  width: string;
+  height: string;
   delay: number;
 }
 
-// Positions are tuned to this exact copy's ragged-right edge (measured:
-// line 1 "Hi, it's Aditya," ends ~43% in, line 2 "a product designer"
-// ~57%, line 3 "with roots in UI/UX" ~55%, line 4 "who builds for
-// impact." ~66%, of the 38rem text column) - each small card sits just
-// past its own line's end, low enough not to reach into it; the one
-// large card sits in the column to the right of every line's end, free
-// to bleed past the text block's own edge the way the reference's own
-// larger tile runs off its frame.
 const heroSwatches: HeroSwatch[] = [
-  { icon: 'coffee', top: '-3%', left: '51%', rotate: -8, size: 52, delay: 520 },
-  { icon: 'pen', top: '6%', left: '84%', rotate: 11, size: 88, delay: 620 },
-  { icon: 'layers', top: '55%', left: '65%', rotate: -7, size: 50, delay: 720 },
-  { icon: 'controller', top: '77%', left: '77%', rotate: 7, size: 58, delay: 820 },
+  { icon: 'coffee', top: '13.5%', left: '40.2%', width: '29%', height: '21.8%', delay: 520 },
+  { icon: 'pen', top: '13.5%', left: '72.9%', width: '19.2%', height: '21.8%', delay: 620 },
+  { icon: 'layers', top: '40.4%', left: '6.1%', width: '36.9%', height: '22.3%', delay: 720 },
+  { icon: 'star', top: '39.9%', left: '77.6%', width: '15%', height: '23.3%', delay: 820 },
+  { icon: 'controller', top: '67.9%', left: '53.3%', width: '29%', height: '21.2%', delay: 920 },
 ];
 ---
 
@@ -73,7 +84,7 @@ const heroSwatches: HeroSwatch[] = [
     <div class="hero__text">
       <h1 class="hero__headline">
         {heroLines.map((line) => (
-          <span class="hero__line">{line.map((word) => (
+          <span class={`hero__line hero__line--group-${line.group} ${line.isGroupStart ? 'hero__line--group-start' : ''}`}>{line.words.map((word) => (
               <span class="hero__word">
                 {word.variant === 'em' ? (
                   <em class="hero__word-text" style={`animation-delay: ${word.delay}ms`}>{word.text}</em>
@@ -91,7 +102,7 @@ const heroSwatches: HeroSwatch[] = [
         {heroSwatches.map((s) => (
           <span
             class={`hero__swatch hero__swatch--${s.icon}`}
-            style={`--swatch-top: ${s.top}; --swatch-left: ${s.left}; width: ${s.size}px; height: ${s.size}px; --swatch-rotate: ${s.rotate}deg; animation-delay: ${s.delay}ms;`}
+            style={`top: ${s.top}; left: ${s.left}; width: ${s.width}; height: ${s.height}; animation-delay: ${s.delay}ms;`}
           >
             <svg viewBox="0 0 48 48" class="hero__swatch-art">
               {s.icon === 'coffee' ? (
@@ -112,13 +123,15 @@ const heroSwatches: HeroSwatch[] = [
                   <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
                   <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
                 </g>
-              ) : (
+              ) : s.icon === 'controller' ? (
                 <g>
                   <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
                   <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
                   <circle cx="32" cy="22" r="2.1" />
                   <circle cx="37" cy="27" r="2.1" />
                 </g>
+              ) : (
+                <path d="M24 5 L28.5 18.5 H42.5 L31 27 L35.5 40.5 L24 32 L12.5 40.5 L17 27 L5.5 18.5 H19.5 Z" />
               )}
             </svg>
           </span>
@@ -191,7 +204,11 @@ const heroSwatches: HeroSwatch[] = [
   .hero__text {
     position: relative;
     min-width: 0;
-    max-width: 38rem;
+    /* Wide enough that group 2's own phrases ("a product designer",
+       "with roots in UI/UX") still fit on one line each after the 46%
+       indent that clears the large tile - at 38rem the remaining width
+       was a few px short and wrapped them onto a second row. */
+    max-width: 44rem;
     width: 100%;
     text-align: left;
   }
@@ -265,6 +282,28 @@ const heroSwatches: HeroSwatch[] = [
     display: block;
   }
 
+  /* Group 2 is indented clear of the large tile sitting at the left
+     (ends at 43% of the column) - the same reason the reference's own
+     middle row ("isn't plain.") sits well right of its own left edge,
+     rather than flush like its first and third rows. width caps it at
+     the "star" tile's own left edge (78%), a backstop against ever
+     running under the tile on the right too. */
+  .hero__line--group-2 {
+    margin-left: 46%;
+    width: 31%;
+  }
+
+  /* The gap between groups (not within one) - group 1 needs none, it's
+     the top of the block. Group 2 needs a touch more: measured, its
+     indented column started 1-2px into the tiles above it otherwise. */
+  .hero__line--group-start:not(.hero__line--group-1) {
+    margin-top: var(--space-3);
+  }
+
+  .hero__line--group-2.hero__line--group-start {
+    margin-top: var(--space-4);
+  }
+
   .hero__word {
     display: inline-block;
     margin-right: 0.26em;
@@ -306,19 +345,14 @@ const heroSwatches: HeroSwatch[] = [
     }
   }
 
-  /* A small bordered card, not a gradient blob - a flat tinted
-     background, a single-ink silhouette and a hard offset shadow, so
-     the four read as a handful of swatches or postcards scattered over
-     the headline rather than a repeated UI icon. Each sits at its own
-     top/left (set per-card above) and its own resting tilt via
-     --swatch-rotate, so the set reads as loosely dropped into place,
-     not aligned to a grid. Fades/scales in like the words, on its own
-     delay well after the text has settled, so it reads as a second,
-     later beat rather than racing the sentence. */
+  /* A flat rectangular card, not a gradient blob and not tilted - the
+     reference's own five tiles are plain axis-aligned rectangles, so
+     these are too. Each sits at the exact top/left/width/height lifted
+     from the reference (set per-card above). Fades/scales in like the
+     words, on its own delay well after the text has settled, so it
+     reads as a second, later beat rather than racing the sentence. */
   .hero__swatch {
     position: absolute;
-    top: var(--swatch-top);
-    left: var(--swatch-left);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -327,8 +361,7 @@ const heroSwatches: HeroSwatch[] = [
     border-radius: var(--radius-media);
     box-shadow: 3px 4px 0 0 var(--color-text);
     opacity: 0;
-    --swatch-scale: 1;
-    transform: rotate(var(--swatch-rotate)) scale(calc(var(--swatch-scale) * 0.82));
+    transform: scale(0.9);
     animation: hero-swatch-in 700ms var(--ease-entrance) forwards;
     transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   }
@@ -336,13 +369,13 @@ const heroSwatches: HeroSwatch[] = [
   @keyframes hero-swatch-in {
     to {
       opacity: 1;
-      transform: rotate(var(--swatch-rotate)) scale(var(--swatch-scale));
+      transform: scale(1);
     }
   }
 
   .hero__swatch-art {
-    width: 56%;
-    height: 56%;
+    width: 40%;
+    height: 40%;
     color: var(--color-text);
     fill: currentColor;
     overflow: visible;
@@ -364,7 +397,11 @@ const heroSwatches: HeroSwatch[] = [
     background: #aec2d4;
   }
 
-  /* One shared gesture for all four: the card lifts and straightens, its
+  .hero__swatch--star {
+    background: #d9a86a;
+  }
+
+  /* One shared gesture for all five: the card lifts slightly, its
      shadow stretching out beneath it, like picking a postcard up off a
      table - rather than a different trick per icon, so the set reads as
      one disciplined idea. Mouse/trackpad only: a touch tap has no hover
@@ -373,7 +410,7 @@ const heroSwatches: HeroSwatch[] = [
   @media (hover: hover) and (pointer: fine) {
     .hero__swatch:hover,
     .hero__swatch:focus-visible {
-      transform: rotate(0deg) scale(var(--swatch-scale)) translateY(-3px);
+      transform: translateY(-3px);
       box-shadow: 4px 6px 0 0 var(--color-text);
     }
   }
@@ -389,7 +426,7 @@ const heroSwatches: HeroSwatch[] = [
     .hero__swatch {
       animation: none;
       opacity: 1;
-      transform: rotate(var(--swatch-rotate)) scale(var(--swatch-scale));
+      transform: none;
       transition: none;
     }
   }
@@ -445,6 +482,19 @@ const heroSwatches: HeroSwatch[] = [
       position: static;
       top: auto;
       left: auto;
+    }
+
+    /* The indent exists to clear a tile that's no longer floating here
+       (it fell back to the wrapped row above) - without this, "a
+       product" starts stranded in the middle of the column for no
+       visible reason. */
+    .hero__line--group-2 {
+      margin-left: 0;
+      width: auto;
+    }
+
+    .hero__line--group-2.hero__line--group-start {
+      margin-top: var(--space-3);
     }
   }
 
