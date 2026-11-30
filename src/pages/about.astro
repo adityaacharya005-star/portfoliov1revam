@@ -1046,9 +1046,19 @@ const mementos = [
     }
   }
 
+  /* Pausing the loop alone just freezes the shadow at whatever phase
+     it happened to be in - here it's explicitly set to its "raised"
+     extreme instead, matching the object's own hover lift
+     (translateY(-4px) scale(1.08) above) so the shadow shrinking is
+     what actually sells "this is now higher off the ground", not an
+     arbitrary stop. */
   .about__memento:has(.about__memento-trigger:hover) .about__memento-shadow,
   .about__memento:has(.about__memento-trigger:focus-visible) .about__memento-shadow {
     animation-play-state: paused;
+    transform: translateX(-50%) scaleX(0.6);
+    opacity: 0.2;
+    transition: transform var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
   }
 
   /* Hidden until the trigger is hovered/focused - a small card above
