@@ -3,59 +3,40 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import Contact from '../components/Contact.astro';
-import { hexToRgb, mixRgb, rgbToHex } from '../lib/color';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 
 // Word-by-word reveal matching gsap.com/text's own hero: each word
 // scrambles through random characters before settling on the real text,
-// each icon scales/fades in - both on the same staggered timeline so the
+// each tile scales/fades in - both on the same staggered timeline so the
 // whole sentence cascades in as one continuous wave rather than four
 // separate per-line ones.
 //
-// The icons themselves echo that reference's glossy gradient-blob
-// language (not literal photos) and are purely decorative - they were a
-// real link to each matching project for a while, but that gave a
-// visitor a navigational control with no visible affordance until
-// hover, and no affordance at all on a touch device (no hover to gate
-// it on), while duplicating a job the Selected Works grid right below
-// already does with full context (title, description, thumbnail).
+// The tiles themselves are purely decorative - they were a real link to
+// each matching project for a while, but that gave a visitor a
+// navigational control with no visible affordance until hover, and no
+// affordance at all on a touch device (no hover to gate it on), while
+// duplicating a job the Selected Works grid right below already does
+// with full context (title, description, thumbnail).
 //
-// Two personal (a coffee cup, a game controller) and two design-tool
-// (a pencil, a stack of layers) silhouettes - the first pass used four
-// purely personal things, which read as a hobbies list rather than a
-// designer's at a glance; these two swaps give at least some of the
-// set a professional signal on their own, without losing the personal
-// half entirely. Single-tone shapes so they stay legible at this size
-// and inside the one-accent discipline the rest of the page keeps. A
-// different tonal step per icon (lightest to darkest) adds rhythm
-// without new hues.
+// Bordered swatch cards, not gradient blobs: a flat tinted background,
+// a single-ink silhouette, a hard offset shadow - like a handful of
+// small postcards dropped into the line, each a different colour so
+// the set reads as a curated, physical collage rather than one UI
+// gradient repeated four times. Two personal (a coffee cup, a game
+// controller) and two design-tool (a pencil, a stack of layers)
+// silhouettes - the first pass used four purely personal things, which
+// read as a hobbies list rather than a designer's at a glance; these
+// two swaps give at least some of the set a professional signal on
+// their own, without losing the personal half entirely.
 type HeroIconKind = 'coffee' | 'pen' | 'layers' | 'controller';
 interface HeroIconWord {
   type: 'icon';
   icon: HeroIconKind;
-  gradientLight: string;
-  gradientDark: string;
 }
 type HeroWord = { type: 'text'; text: string; variant?: 'em' | 'muted' } | HeroIconWord;
 
-const heroAccentRgb = hexToRgb('#6b2737');
-const heroIconTones: Record<HeroIconKind, { light: number; dark: number }> = {
-  coffee: { light: 58, dark: 60 },
-  pen: { light: 44, dark: 68 },
-  layers: { light: 32, dark: 76 },
-  controller: { light: 22, dark: 84 },
-};
-
-const heroIcon = (icon: HeroIconKind): HeroIconWord => {
-  const tone = heroIconTones[icon];
-  return {
-    type: 'icon',
-    icon,
-    gradientLight: rgbToHex(mixRgb(heroAccentRgb, [255, 255, 255], tone.light)),
-    gradientDark: rgbToHex(mixRgb(heroAccentRgb, [0, 0, 0], tone.dark)),
-  };
-};
+const heroIcon = (icon: HeroIconKind): HeroIconWord => ({ type: 'icon', icon });
 
 // Each icon now sits at the end of its line, after a complete phrase,
 // rather than wedged between two tightly-bound words ("experience
@@ -107,61 +88,41 @@ const heroLines = heroLineWords.map((line) =>
 <Base title="Home">
   <section class="hero wrapper">
     <div class="hero__text">
-      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-        <defs>
-          <filter id="hero-icon-shadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#2a1a14" flood-opacity="0.22" />
-          </filter>
-        </defs>
-      </svg>
       <h1 class="hero__headline">
         {heroLines.map((line) => (
           <span class="hero__line">{line.map((word) =>
               word.type === 'icon' ? (
                 <span class="hero__word hero__word--icon" style={`animation-delay: ${word.delay}ms`} aria-hidden="true">
-                  <svg viewBox="0 0 48 48" class={`hero__word-icon hero__word-icon--${word.icon}`}>
-                    <defs>
-                      <linearGradient id={`hero-grad-${word.icon}`} x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color={word.gradientLight} />
-                        <stop offset="1" stop-color={word.gradientDark} />
-                      </linearGradient>
-                    </defs>
-                    {word.icon === 'coffee' ? (
-                      <g filter="url(#hero-icon-shadow)">
-                        <rect x="7" y="5" width="34" height="10" rx="5" fill={`url(#hero-grad-${word.icon})`} />
-                        <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" fill={`url(#hero-grad-${word.icon})`} />
-                        <rect x="16" y="37" width="16" height="4" rx="2" fill="#fff" opacity="0.4" />
-                        <path class="hero__icon-fx hero__icon-fx--steam" d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke={word.gradientDark} stroke-width="2" stroke-linecap="round" />
-                      </g>
-                    ) : word.icon === 'pen' ? (
-                      <g filter="url(#hero-icon-shadow)">
-                        <g transform="rotate(-35 24 24)">
-                          <rect x="19" y="3" width="10" height="5" rx="2" fill="#fff" opacity="0.5" />
-                          <rect x="20" y="7" width="8" height="26" rx="2" fill={`url(#hero-grad-${word.icon})`} />
-                          <path d="M20 33 H28 L24 45 Z" fill={word.gradientDark} />
-                          <path d="M22.5 10 L22.5 30" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.35" />
-                          <path class="hero__icon-fx hero__icon-fx--scribble" d="M18 46 Q24 50 30 46" fill="none" stroke={word.gradientDark} stroke-width="2" stroke-linecap="round" />
+                  <span class={`hero__swatch hero__swatch--${word.icon}`}>
+                    <svg viewBox="0 0 48 48" class="hero__swatch-art">
+                      {word.icon === 'coffee' ? (
+                        <g>
+                          <rect x="7" y="5" width="34" height="10" rx="5" />
+                          <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
+                          <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
                         </g>
-                      </g>
-                    ) : word.icon === 'layers' ? (
-                      <g filter="url(#hero-icon-shadow)">
-                        <rect x="11" y="22" width="26" height="18" rx="4" fill={word.gradientDark} transform="rotate(-4 24 31)" />
-                        <rect x="10" y="15" width="26" height="18" rx="4" fill={`url(#hero-grad-${word.icon})`} transform="rotate(3 23 24)" />
-                        <rect class="hero__icon-fx hero__icon-fx--lift" x="9" y="8" width="26" height="18" rx="4" fill={word.gradientLight} transform="rotate(-2 22 17)" />
-                        <rect x="13" y="12" width="14" height="3" rx="1.5" fill="#fff" opacity="0.4" transform="rotate(-2 22 17)" />
-                      </g>
-                    ) : (
-                      <g filter="url(#hero-icon-shadow)">
-                        <path
-                          d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z"
-                          fill={`url(#hero-grad-${word.icon})`}
-                        />
-                        <path d="M13 22 V28 M10 25 H16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.45" />
-                        <circle class="hero__icon-fx hero__icon-fx--btn" cx="32" cy="22" r="2.1" fill="#fff" opacity="0.45" />
-                        <circle class="hero__icon-fx hero__icon-fx--btn" cx="37" cy="27" r="2.1" fill="#fff" opacity="0.45" style="animation-delay: 80ms" />
-                      </g>
-                    )}
-                  </svg>
+                      ) : word.icon === 'pen' ? (
+                        <g transform="rotate(-35 24 24)">
+                          <rect x="19" y="3" width="10" height="5" rx="2" />
+                          <rect x="20" y="7" width="8" height="26" rx="2" />
+                          <path d="M20 33 H28 L24 45 Z" />
+                        </g>
+                      ) : word.icon === 'layers' ? (
+                        <g>
+                          <rect x="11" y="22" width="26" height="18" rx="4" transform="rotate(-4 24 31)" opacity="0.55" />
+                          <rect x="10" y="15" width="26" height="18" rx="4" transform="rotate(3 23 24)" opacity="0.8" />
+                          <rect x="9" y="8" width="26" height="18" rx="4" transform="rotate(-2 22 17)" />
+                        </g>
+                      ) : (
+                        <g>
+                          <path d="M13 15 H35 Q41 15 42 21 L44 31 Q45 37 39 37 Q35 37 33 32 H15 Q13 37 9 37 Q3 37 4 31 L6 21 Q7 15 13 15 Z" />
+                          <path d="M13 22 V28 M10 25 H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.5" />
+                          <circle cx="32" cy="22" r="2.1" />
+                          <circle cx="37" cy="27" r="2.1" />
+                        </g>
+                      )}
+                    </svg>
+                  </span>
                 </span>
               ) : (
                 <span class="hero__word">
@@ -336,15 +297,14 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
-  /* The one spot the hero borrows the gsap.com/text reference's trick of
-     splicing small glossy-gradient shapes into the sentence - purely
-     decorative (see the note above the data), so no hover state or
-     affordance to imply otherwise. Same focus-pull as the words around
-     it, so the whole line reads as one wave rather than two different
-     effects running side by side. */
+  /* The one spot the hero splices small physical-feeling objects into
+     the sentence - purely decorative (see the note above the data), so
+     no hover state or affordance to imply otherwise. Same focus-pull as
+     the words around it, so the whole line reads as one wave rather
+     than two different effects running side by side. */
   .hero__word--icon {
     position: relative;
-    top: -0.1em;
+    top: -0.05em;
     vertical-align: middle;
     margin-right: 0.14em;
     opacity: 0;
@@ -362,191 +322,65 @@ const heroLines = heroLineWords.map((line) =>
     margin-right: 0.14em;
   }
 
-  .hero__word-icon {
-    display: block;
-    height: 1.4em;
-    width: auto;
+  /* A small bordered card, not a gradient blob - a flat tinted
+     background, a single-ink silhouette and a hard offset shadow, so
+     the four read as a handful of swatches or postcards dropped into
+     the sentence, like a curated moodboard rather than one UI icon
+     style repeated four times. A resting tilt per card, not
+     dead-straight, so the set reads as loosely scattered rather than a
+     row of identical boxes. */
+  .hero__swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.55em;
+    height: 1.55em;
+    margin-inline: 0.16em;
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius-media);
+    box-shadow: 2.5px 3px 0 0 var(--color-text);
+    transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .hero__swatch-art {
+    width: 62%;
+    height: 62%;
+    color: var(--color-text);
+    fill: currentColor;
     overflow: visible;
   }
 
-  /* A resting tilt per icon, not dead-straight, so the four read as a
-     loosely scattered handful of things rather than a row of identical
-     boxes - small, distinct angles, no two alike. */
-  .hero__word-icon--coffee {
+  .hero__swatch--coffee {
+    background: #e7c9a0;
     transform: rotate(-7deg);
   }
 
-  .hero__word-icon--pen {
-    transform: rotate(9deg);
+  .hero__swatch--pen {
+    background: color-mix(in srgb, var(--color-accent) 45%, #f1eee8);
+    transform: rotate(8deg);
   }
 
-  .hero__word-icon--layers {
+  .hero__swatch--layers {
+    background: #bcccb0;
     transform: rotate(-5deg);
   }
 
-  .hero__word-icon--controller {
+  .hero__swatch--controller {
+    background: #aec2d4;
     transform: rotate(6deg);
   }
 
-  /* One themed gesture per icon on hover/focus - a steam wisp, a spin,
-     a frame advancing, a button press - but all on the same trigger,
-     duration family and easing, so they read as one disciplined set
-     rather than four unrelated party tricks. Mouse/trackpad only: a
-     touch tap has no hover to answer, so nothing here is the only way
-     to notice these are illustrations, just a bonus for lingering. */
-  .hero__icon-fx--steam,
-  .hero__icon-fx--scribble {
-    opacity: 0;
-  }
-
+  /* One shared gesture for all four: the card lifts and straightens, its
+     shadow stretching out beneath it, like picking a postcard up off a
+     table - rather than a different trick per icon, so the set reads as
+     one disciplined idea. Mouse/trackpad only: a touch tap has no hover
+     to answer, so nothing here is the only way to notice these are
+     illustrations, just a bonus for lingering. */
   @media (hover: hover) and (pointer: fine) {
-    .hero__word--icon:hover .hero__icon-fx--steam,
-    .hero__word--icon:focus-visible .hero__icon-fx--steam {
-      animation: hero-icon-steam 700ms var(--ease-standard);
-    }
-
-    .hero__word--icon:hover .hero__icon-fx--scribble,
-    .hero__word--icon:focus-visible .hero__icon-fx--scribble {
-      animation: hero-icon-scribble 600ms var(--ease-standard);
-    }
-
-    .hero__word--icon:hover .hero__icon-fx--lift,
-    .hero__word--icon:focus-visible .hero__icon-fx--lift {
-      animation: hero-icon-layers-fan 500ms var(--ease-standard);
-      transform-origin: 22px 17px;
-    }
-
-    .hero__word--icon:hover .hero__icon-fx--btn,
-    .hero__word--icon:focus-visible .hero__icon-fx--btn {
-      animation: hero-icon-btn-press 450ms var(--ease-standard);
-      transform-origin: center;
-    }
-
-    /* A shared compress-then-spring-back layered on top of each icon's
-       own gesture above - a quick squash on contact and an overshoot
-       past full size on the way back, the same shape a physical button
-       or a haptic tap gives, rather than a plain hover scale. Each
-       icon's own keyframe keeps its resting tilt (the transform these
-       fire on also carries that static rotate) so the bounce doesn't
-       momentarily straighten it out. */
-    .hero__word--icon:hover .hero__word-icon--coffee,
-    .hero__word--icon:focus-visible .hero__word-icon--coffee {
-      animation: hero-icon-haptic-coffee 420ms var(--ease-standard);
-    }
-
-    .hero__word--icon:hover .hero__word-icon--pen,
-    .hero__word--icon:focus-visible .hero__word-icon--pen {
-      animation: hero-icon-haptic-pen 420ms var(--ease-standard);
-    }
-
-    .hero__word--icon:hover .hero__word-icon--layers,
-    .hero__word--icon:focus-visible .hero__word-icon--layers {
-      animation: hero-icon-haptic-layers 420ms var(--ease-standard);
-    }
-
-    .hero__word--icon:hover .hero__word-icon--controller,
-    .hero__word--icon:focus-visible .hero__word-icon--controller {
-      animation: hero-icon-haptic-controller 420ms var(--ease-standard);
-    }
-  }
-
-  @keyframes hero-icon-haptic-coffee {
-    0%,
-    100% {
-      transform: rotate(-7deg) scale(1);
-    }
-    35% {
-      transform: rotate(-7deg) scale(0.86);
-    }
-    65% {
-      transform: rotate(-7deg) scale(1.06);
-    }
-  }
-
-  @keyframes hero-icon-haptic-pen {
-    0%,
-    100% {
-      transform: rotate(9deg) scale(1);
-    }
-    35% {
-      transform: rotate(9deg) scale(0.86);
-    }
-    65% {
-      transform: rotate(9deg) scale(1.06);
-    }
-  }
-
-  @keyframes hero-icon-haptic-layers {
-    0%,
-    100% {
-      transform: rotate(-5deg) scale(1);
-    }
-    35% {
-      transform: rotate(-5deg) scale(0.86);
-    }
-    65% {
-      transform: rotate(-5deg) scale(1.06);
-    }
-  }
-
-  @keyframes hero-icon-haptic-controller {
-    0%,
-    100% {
-      transform: rotate(6deg) scale(1);
-    }
-    35% {
-      transform: rotate(6deg) scale(0.86);
-    }
-    65% {
-      transform: rotate(6deg) scale(1.06);
-    }
-  }
-
-  @keyframes hero-icon-steam {
-    0% {
-      opacity: 0;
-      transform: translateY(2px);
-    }
-    35% {
-      opacity: 0.8;
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-  }
-
-  @keyframes hero-icon-scribble {
-    0% {
-      opacity: 0;
-      transform: translateY(3px) scaleX(0.7);
-    }
-    45% {
-      opacity: 0.9;
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(-1px) scaleX(1);
-    }
-  }
-
-  @keyframes hero-icon-layers-fan {
-    0%,
-    100% {
-      transform: translate(0, 0) rotate(-2deg);
-    }
-    50% {
-      transform: translate(-3px, -3px) rotate(-6deg);
-    }
-  }
-
-  @keyframes hero-icon-btn-press {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    40% {
-      transform: scale(0.65);
+    .hero__word--icon:hover .hero__swatch,
+    .hero__word--icon:focus-visible .hero__swatch {
+      transform: rotate(0deg) translateY(-3px);
+      box-shadow: 3.5px 5px 0 0 var(--color-text);
     }
   }
 
@@ -559,23 +393,8 @@ const heroLines = heroLineWords.map((line) =>
       transform: none;
     }
 
-    .hero__word--icon:hover .hero__icon-fx--steam,
-    .hero__word--icon:focus-visible .hero__icon-fx--steam,
-    .hero__word--icon:hover .hero__icon-fx--scribble,
-    .hero__word--icon:focus-visible .hero__icon-fx--scribble,
-    .hero__word--icon:hover .hero__icon-fx--lift,
-    .hero__word--icon:focus-visible .hero__icon-fx--lift,
-    .hero__word--icon:hover .hero__icon-fx--btn,
-    .hero__word--icon:focus-visible .hero__icon-fx--btn,
-    .hero__word--icon:hover .hero__word-icon--coffee,
-    .hero__word--icon:focus-visible .hero__word-icon--coffee,
-    .hero__word--icon:hover .hero__word-icon--pen,
-    .hero__word--icon:focus-visible .hero__word-icon--pen,
-    .hero__word--icon:hover .hero__word-icon--layers,
-    .hero__word--icon:focus-visible .hero__word-icon--layers,
-    .hero__word--icon:hover .hero__word-icon--controller,
-    .hero__word--icon:focus-visible .hero__word-icon--controller {
-      animation: none;
+    .hero__swatch {
+      transition: none;
     }
   }
 
@@ -619,6 +438,15 @@ const heroLines = heroLineWords.map((line) =>
        browser, so breaks land wherever the words actually fit. */
     .hero__line {
       display: inline;
+    }
+
+    /* The swatches are taller and heavier than the old slim icons (a
+       border plus a hard offset shadow), and at this width the lines
+       wrap freely rather than breaking where `.hero__line` says to -
+       without extra breathing room a swatch that lands mid-wrap
+       overlaps the line below it. */
+    .hero__headline {
+      line-height: 1.55;
     }
   }
 
