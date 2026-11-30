@@ -6,24 +6,24 @@ import Contact from '../components/Contact.astro';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 
-// Back to matching the reference image's actual layout (a staggered
-// collage, text wedged in next to a handful of tiles), but as one
-// shared two-column grid rather than three independent rows - the
-// three rows alternate which side carries text and which carries a
-// tile (row 2 flips: tile first, then text), so in DOM order the six
-// cells fall straight into a 2-column grid with no reordering needed.
+// One shared two-column grid - the three rows alternate which side
+// carries text and which carries a tile (row 2 flips: tile first, then
+// text), so in DOM order the six cells fall straight into a 2-column
+// grid with no reordering needed.
 //
-// That sharing is deliberate this time: it's what lets the right-
-// column tiles (row 1 and row 3) stretch to match the widest thing in
-// that column - "a product designer", row 2's text - instead of each
-// sitting at its own independently-measured width. Only three tiles
-// now (the two tan ones, and the dot chain, are gone per the brief);
-// --hero-ink/--hero-muted/--hero-sage palette, the neo-retro card
-// treatment and Newsreader carry over unchanged.
+// align-items: stretch (set below) is what makes a tile exactly the
+// text's size, in both directions: the right-column tiles stretch to
+// "a product designer"'s own width (the widest thing sharing that
+// column), and every cell - text or tile - stretches to its row's full
+// height (set by whichever of the pair is naturally taller, normally
+// identical since all three text blocks share one font-size). No tile
+// aspect-ratio is set any more - with both dimensions now pinned by the
+// grid itself, a fixed ratio would just fight the stretch rather than
+// leave any empty space for it to fill.
 type HeroWord = { text: string };
 type HeroCell =
   | { type: 'text'; lines: { style: 'sans' | 'italic' | 'italic-muted'; words: HeroWord[] }[] }
-  | { type: 'tile'; id: HeroTileKind; aspect: number };
+  | { type: 'tile'; id: HeroTileKind };
 type HeroTileKind = 'lizard' | 'layers' | 'coffee';
 
 const heroRows: { left: HeroCell; right: HeroCell }[] = [
@@ -35,10 +35,10 @@ const heroRows: { left: HeroCell; right: HeroCell }[] = [
         { style: 'italic', words: [{ text: 'Aditya,' }] },
       ],
     },
-    right: { type: 'tile', id: 'lizard', aspect: 1.33 },
+    right: { type: 'tile', id: 'lizard' },
   },
   {
-    left: { type: 'tile', id: 'layers', aspect: 1.655 },
+    left: { type: 'tile', id: 'layers' },
     right: {
       type: 'text',
       lines: [
@@ -55,7 +55,7 @@ const heroRows: { left: HeroCell; right: HeroCell }[] = [
         { style: 'italic-muted', words: [{ text: 'for' }, { text: 'impact.' }] },
       ],
     },
-    right: { type: 'tile', id: 'coffee', aspect: 1.368 },
+    right: { type: 'tile', id: 'coffee' },
   },
 ];
 
@@ -88,7 +88,7 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
           <span
             class={`hero__tile hero__tile--${cell.column}`}
             aria-hidden="true"
-            style={`aspect-ratio: ${cell.aspect}; animation-delay: ${cell.delay}ms;`}
+            style={`animation-delay: ${cell.delay}ms;`}
           >
             <svg viewBox="0 0 48 48" class="hero__tile-art">
               {cell.id === 'lizard' ? (
@@ -216,12 +216,22 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
      tiles stretch to match "a product designer", the widest thing in
      that column, instead of sizing off their own independently-
      measured width. Column 1 (text1, the layers tile, text3) stays at
-     its own natural max-content width and isn't stretched - only
-     column 2 is asked to. Colour/type variables scoped here rather
-     than the site's own --color-text/--color-muted, which sit a few
-     points off this brief's own #181816/#5A5854 - nothing elsewhere on
-     the site shifts. --hero-icon-ink is the icons' own flatter
-     #111111, kept distinct from the card borders/shadows' #181816. */
+     its own natural max-content width and isn't stretched horizontally
+     - only column 2 is asked to.
+
+     align-items: stretch (not start) is the fix for the empty space
+     below a shorter cell: a grid row's height is already set by its
+     tallest item, but "start" let the shorter one just sit at the top
+     of that row with dead air below it instead of actually filling it.
+     Stretch makes every cell - text or tile - fill its row's full
+     height, so a tile is never left shorter (or taller) than the text
+     beside it.
+
+     Colour/type variables scoped here rather than the site's own
+     --color-text/--color-muted, which sit a few points off this
+     brief's own #181816/#5A5854 - nothing elsewhere on the site
+     shifts. --hero-icon-ink is the icons' own flatter #111111, kept
+     distinct from the card borders/shadows' #181816. */
   .hero__headline {
     --hero-ink: #181816;
     --hero-muted: #5a5854;
@@ -229,8 +239,8 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
     --hero-icon-ink: #111111;
     display: grid;
     grid-template-columns: max-content max-content;
-    align-items: start;
-    row-gap: 2.9rem;
+    align-items: stretch;
+    row-gap: 1.75rem;
     column-gap: 2.2%;
   }
 
@@ -240,12 +250,12 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
 
   .hero__line {
     display: block;
-    /* Bigger than the previous pass - with text now sized to its own
-       content instead of a wide "whatever's left" cell, a larger face
-       is what actually closes the gap to the tile beside it, rather
-       than a wide cell with empty space doing it artificially. */
-    font-size: clamp(3.5rem, 2.75rem + 2vw, 4.75rem);
-    line-height: 1.1;
+    /* Smaller than the previous pass - a hero this size read as too
+       big to scan at a glance and left too little air around it. This
+       is close to the type scale before any of this round's changes,
+       just tuned a touch down further for breathing room. */
+    font-size: clamp(2.25rem, 1.85rem + 1.3vw, 2.75rem);
+    line-height: 1.15;
   }
 
   .hero__line--sans {
@@ -334,7 +344,11 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
 
   .hero__tile--left {
     justify-self: start;
-    width: 17rem;
+    /* Scaled down to match the smaller type - at 17rem (tuned for the
+       previous, much bigger type scale) this would now stretch to a
+       squashed, overly wide rectangle against the shorter row height
+       the smaller text leaves it. */
+    width: 11rem;
   }
 
   @keyframes hero-tile-in {
