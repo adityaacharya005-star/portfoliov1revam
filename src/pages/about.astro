@@ -127,39 +127,14 @@ const contacts = [
   },
 ];
 
-// Fills what was otherwise a tall patch of empty air at the foot of
-// this column (Info + Tools together run much shorter than Bio/
-// Skills on the other side) with something true rather than padding
-// the layout artificially - the three things from the bio's own
-// opening line, as a plain chip row. Same hand-drawn outline style as
-// the contact icons above (no real logo exists for a sport, a hobby
-// or a medium), not the Tools row's product marks.
-const offTheClock = [
-  {
-    name: 'Football',
-    iconPaths: '<circle cx="12" cy="12" r="9"/><path d="M12 7.3l3 2.2-1.1 3.6H10.1L9 9.5Z"/><path d="M12 3v4.3M12 16.7V21M4.8 7.2l3.6 2M19.2 7.2l-3.6 2M4.8 16.8l3.6-2M19.2 16.8l-3.6-2"/>',
-  },
-  {
-    name: 'Movies',
-    iconPaths: '<path d="M3 9.5h18V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M3 9.5l1.6-4.5h3.2L6.4 9.5M10 9.5l1-4.5h3.2l-1 4.5M16.6 9.5l1-4.5h3L19 9.5"/>',
-  },
-  {
-    name: 'Video games',
-    iconPaths: '<rect x="2" y="8.5" width="20" height="9.5" rx="4.5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.8" r="1" fill="currentColor" stroke="none"/><circle cx="18.3" cy="14.2" r="1" fill="currentColor" stroke="none"/>',
-  },
-  {
-    name: 'Music',
-    iconPaths: '<circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M10 17V6l11-2v11"/>',
-  },
-];
-
-// A small scattered collage in the same empty patch the chip row
-// above was added for - four real things (not stock icons) that back
-// up Football/Movies/Video games/Music with an actual title or object
-// instead of just naming the category. Floats gently at rest (purely
-// decorative motion, paused under reduced motion) and reveals a short
-// personal line on hover/focus - the one place on this page that asks
-// for a pointer rather than just rewarding one.
+// A small scattered collage in the empty patch at the foot of this
+// column (Info + Tools together run much shorter than Bio/Skills on
+// the other side) - four real things, not stock icons or a labelled
+// list: a Walkman, specific games, specific films, football boots.
+// Floats gently at rest (purely decorative motion, paused under
+// reduced motion) and reveals a short personal line on hover/focus -
+// the one place on this page that asks for a pointer rather than
+// just rewarding one.
 const mementos = [
   {
     id: 'walkman',
@@ -317,18 +292,6 @@ const mementos = [
               <li>
                 <img src={tool.icon} alt="" class="about__tool-icon" />
                 {tool.name}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="about__block">
-          <p class="about__eyebrow">Off the clock</p>
-          <ul class="about__tools">
-            {offTheClock.map((thing) => (
-              <li>
-                <svg class="about__tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={thing.iconPaths} />
-                {thing.name}
               </li>
             ))}
           </ul>
