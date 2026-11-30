@@ -206,8 +206,10 @@ const mementos = [
           <p class="about__eyebrow">Bio</p>
           <p class="about__bio">
             I grew up picking apart football formations, movie pacing and game menus long before
-            I knew any of that counted as design — just things I couldn't help studying. That
-            habit never really left: I still design across
+            I knew any of that counted as design — just things I couldn't help studying.
+          </p>
+          <p class="about__bio">
+            That habit never really left: I still design across
             <strong>physical hardware and digital interfaces</strong> the same way, starting from
             how people actually behave rather than how a screen looks.
           </p>
@@ -481,6 +483,13 @@ const mementos = [
     font-size: var(--text-caption);
     color: var(--color-text);
     max-width: 46ch;
+  }
+
+  /* Split at its one natural pivot (the origin story, then the design
+     practice it led to) rather than left as one five-line block - two
+     short paragraphs scan in two beats instead of one dense one. */
+  .about__bio + .about__bio {
+    margin-top: var(--space-3);
   }
 
   .about__bio strong {
