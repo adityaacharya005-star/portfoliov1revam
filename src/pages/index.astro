@@ -279,16 +279,22 @@ const heroLines = heroLineWords.map((line) =>
     }
   }
 
+  /* Sans-led, not serif-led: the reference's own hero (yinyeeho.com)
+     sets its whole headline in a sans (Inter Tight) and keeps a serif
+     only as a rare italic accent (Cormorant Garamond) - never the
+     headline's own face. A big serif display here would read as the
+     generic "warm cream + serif hero" AI-portfolio default rather
+     than this site's own system, so --font-sans carries the line and
+     the em/muted-em words below stay the one deliberate serif beat. */
   .hero__headline {
-    font-family: var(--font-hero);
+    font-family: var(--font-sans);
     font-size: var(--text-hero);
     line-height: var(--leading-tight);
     font-style: normal;
-    font-optical-sizing: auto;
-    font-variation-settings: 'WONK' 1;
   }
 
   .hero__headline em {
+    font-family: var(--font-serif);
     font-style: italic;
     color: var(--color-text);
   }
