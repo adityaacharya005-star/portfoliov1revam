@@ -61,13 +61,13 @@ const heroRows: { left: HeroCell; right: HeroCell }[] = [
 
 let heroWordIndex = 0;
 let heroTileIndex = 0;
-const withDelay = (cell: HeroCell, column: 'left' | 'right') => {
+const withDelay = (cell: HeroCell, column: 'left' | 'right', rowIndex: number) => {
   if (cell.type === 'text') {
-    return { ...cell, column, lines: cell.lines.map((line) => ({ ...line, words: line.words.map((w) => ({ ...w, delay: 100 + heroWordIndex++ * 60 })) })) };
+    return { ...cell, column, rowIndex, lines: cell.lines.map((line) => ({ ...line, words: line.words.map((w) => ({ ...w, delay: 100 + heroWordIndex++ * 60 })) })) };
   }
-  return { ...cell, column, delay: 620 + heroTileIndex++ * 70 };
+  return { ...cell, column, rowIndex, delay: 620 + heroTileIndex++ * 70 };
 };
-const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDelay(row.right, 'right')]);
+const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), withDelay(row.right, 'right', i)]);
 ---
 
 <Base title="Home">
@@ -86,7 +86,7 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
           </div>
         ) : (
           <span
-            class={`hero__tile hero__tile--${cell.column}`}
+            class={`hero__tile hero__tile--${cell.column} hero__tile--row-${cell.rowIndex}`}
             aria-hidden="true"
             style={`animation-delay: ${cell.delay}ms;`}
           >
@@ -248,6 +248,21 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
     justify-self: start;
   }
 
+  /* The two-line text block and its tile are already the same box
+     height (align-items: stretch on the grid), but the text's own
+     line-height was eating that whole height as leading - the ink
+     itself (especially the italic lines' tighter cap-height) read as
+     sitting high in the box, with visible empty space under the last
+     line that the tile's centered icon didn't have. Tightening
+     line-height and centering the two lines inside the stretched box,
+     rather than letting them fill it top-to-bottom, is what actually
+     centers the ink against the tile beside it. */
+  .hero__group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
   .hero__line {
     display: block;
     /* Smaller than the previous pass - a hero this size read as too
@@ -255,7 +270,7 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
        is close to the type scale before any of this round's changes,
        just tuned a touch down further for breathing room. */
     font-size: clamp(2.25rem, 1.85rem + 1.3vw, 2.75rem);
-    line-height: 1.15;
+    line-height: 1.02;
   }
 
   .hero__line--sans {
@@ -349,6 +364,29 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
        squashed, overly wide rectangle against the shorter row height
        the smaller text leaves it. */
     width: 11rem;
+  }
+
+  /* Row 1's text ("Hi, it's / Aditya,") is shorter than row 3's ("who
+     builds / for impact."), which is what actually sets column 1's
+     width (a grid track sizes to its widest participant) - so row 1
+     was left with ~62px of dead space in column 1 before reaching its
+     tile, on top of the real column-gap, while row 3 (the one that
+     defines the column) had none.
+
+     Spanning both columns to reach into that dead space was tried
+     first - it put this tile in column 1's own track too, which grid's
+     auto-placement already gives to row 1's text, so the two collided
+     and the tile got bumped to the next open row entirely. A negative
+     margin-left instead just shifts the rendered box left, without
+     touching which track it's placed in - safe here because that
+     space is genuinely empty (row 1's own text ends well before it),
+     paired with extra width so the right edge stays exactly where
+     every other right-column tile's does. Measured against this exact
+     copy and type scale (1280px viewport), same as the other tuned
+     values in this file (11rem above, the clamp() sizes below). */
+  .hero__tile--right.hero__tile--row-0 {
+    margin-left: -3.9rem;
+    width: 16.4rem;
   }
 
   @keyframes hero-tile-in {
@@ -448,6 +486,15 @@ const heroCells = heroRows.flatMap((row) => [withDelay(row.left, 'left'), withDe
     .hero__tile,
     .hero__tile--left {
       justify-self: start;
+      width: min(220px, 60%);
+    }
+
+    /* The desktop-only fix for row 1's wider gap (a negative margin
+       plus an explicit width, tuned to the desktop grid) doesn't apply
+       once everything's stacked single-column - reset back to the
+       same sizing every other tile gets here. */
+    .hero__tile--right.hero__tile--row-0 {
+      margin-left: 0;
       width: min(220px, 60%);
     }
   }
