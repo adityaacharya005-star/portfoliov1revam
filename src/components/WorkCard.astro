@@ -173,6 +173,17 @@ const tagText = accentColor ? darkenUntilContrast(accentColor, tagHoverBg, 4.5) 
   // smoothing (not a CSS transition — that would fight a value changing
   // every mousemove); the dot's own scale/opacity/blur entrance is
   // handled separately in CSS so the two don't fight over `transform`.
+  //
+  // Exactly one source of truth decides which card is "active": the
+  // last known pointer position, re-resolved against every card's rect
+  // on both mousemove and scroll. An earlier version used the browser's
+  // own mouseenter/mouseleave per card *and* a separate scroll-driven
+  // position check, each free to add/remove `is-cursor-active` on its
+  // own card without seeing what the other had just done — under real
+  // (non-uniform, non-linear) mouse/trackpad movement the two could
+  // disagree about which card was current, each leaving its own badge
+  // on with nothing to ever clear it. Resolving against position alone,
+  // every time, means there's only ever zero or one active card.
   document.addEventListener('astro:page-load', () => {
     const win = window as unknown as { __cardCursorCleanup?: () => void };
     win.__cardCursorCleanup?.();
@@ -181,96 +192,54 @@ const tagText = accentColor ? darkenUntilContrast(accentColor, tagHoverBg, 4.5) 
     const supportsFineHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (prefersReducedMotion || !supportsFineHover) return;
 
-    const cleanups: Array<() => void> = [];
+    const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('.work-card'));
+    if (cards.length === 0) return;
 
-    // Scrolling moves a different card under a stationary pointer
-    // without firing mouseenter/mouseleave on either one, so without
-    // this the badge would keep showing whichever card the pointer
-    // last *moved* over - wrong color, sometimes stuck mid-page after
-    // its real card has scrolled away entirely. A single tracked
-    // pointer position plus a post-scroll elementFromPoint check
-    // re-fires the same enter/leave handlers each card already has.
     let lastPointerX = -1;
     let lastPointerY = -1;
-    const onGlobalMove = (e: MouseEvent) => {
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-    };
-    window.addEventListener('mousemove', onGlobalMove, { passive: true });
 
-    const entries: Array<{
-      card: HTMLAnchorElement;
-      onEnter: (e: MouseEvent) => void;
-      onLeave: () => void;
-    }> = [];
-    let activeCard: HTMLAnchorElement | null = null;
+    type Entry = { card: HTMLAnchorElement; follower: HTMLElement; activate: () => void; deactivate: () => void };
+    const entries: Entry[] = [];
 
-    document.querySelectorAll<HTMLAnchorElement>('.work-card').forEach((card) => {
+    cards.forEach((card) => {
       const follower = card.querySelector<HTMLElement>('[data-card-cursor]');
       if (!follower) return;
 
-      // Position tracks the pointer's viewport coordinates against the
-      // card's rect, re-measured every frame rather than only on
-      // mousemove. Scrolling moves the card under a stationary pointer
-      // without firing any mouse event, so a version that only updated
-      // on mousemove would freeze mid-scroll while the card (and the
-      // rest of the page) kept moving under it.
-      let lastClientX = 0;
-      let lastClientY = 0;
+      card.classList.add('has-custom-cursor');
+
+      // Re-measures the card's rect every frame rather than once on
+      // activate, so the dot keeps tracking correctly through a scroll
+      // (the card moves under the pointer) without needing its own
+      // mousemove listener.
       let curX = 0;
       let curY = 0;
       let raf = 0;
-      let active = false;
 
       const render = () => {
         const rect = card.getBoundingClientRect();
-        const targetX = lastClientX - rect.left;
-        const targetY = lastClientY - rect.top;
+        const targetX = lastPointerX - rect.left;
+        const targetY = lastPointerY - rect.top;
         curX += (targetX - curX) * 0.2;
         curY += (targetY - curY) * 0.2;
         follower.style.transform = `translate(${curX}px, ${curY}px)`;
-        if (active) raf = requestAnimationFrame(render);
-      };
-
-      const onMove = (e: MouseEvent) => {
-        lastClientX = e.clientX;
-        lastClientY = e.clientY;
-      };
-
-      const onEnter = (e: MouseEvent) => {
-        lastClientX = e.clientX;
-        lastClientY = e.clientY;
-        const rect = card.getBoundingClientRect();
-        curX = e.clientX - rect.left;
-        curY = e.clientY - rect.top;
-        follower.style.transform = `translate(${curX}px, ${curY}px)`;
-        active = true;
-        activeCard = card;
-        card.classList.add('is-cursor-active');
-        card.addEventListener('mousemove', onMove);
         raf = requestAnimationFrame(render);
       };
 
-      const onLeave = () => {
-        active = false;
-        if (activeCard === card) activeCard = null;
-        cancelAnimationFrame(raf);
-        card.classList.remove('is-cursor-active');
-        card.removeEventListener('mousemove', onMove);
-      };
-
-      card.classList.add('has-custom-cursor');
-      card.addEventListener('mouseenter', onEnter);
-      card.addEventListener('mouseleave', onLeave);
-      entries.push({ card, onEnter, onLeave });
-
-      cleanups.push(() => {
-        active = false;
-        cancelAnimationFrame(raf);
-        card.classList.remove('has-custom-cursor', 'is-cursor-active');
-        card.removeEventListener('mouseenter', onEnter);
-        card.removeEventListener('mouseleave', onLeave);
-        card.removeEventListener('mousemove', onMove);
+      entries.push({
+        card,
+        follower,
+        activate: () => {
+          const rect = card.getBoundingClientRect();
+          curX = lastPointerX - rect.left;
+          curY = lastPointerY - rect.top;
+          follower.style.transform = `translate(${curX}px, ${curY}px)`;
+          card.classList.add('is-cursor-active');
+          raf = requestAnimationFrame(render);
+        },
+        deactivate: () => {
+          cancelAnimationFrame(raf);
+          card.classList.remove('is-cursor-active');
+        },
       });
     });
 
@@ -285,7 +254,7 @@ const tagText = accentColor ? darkenUntilContrast(accentColor, tagHoverBg, 4.5) 
     const rootStyles = getComputedStyle(document.documentElement);
     const gapToleranceX = (parseFloat(rootStyles.getPropertyValue('--grid-gap-column')) || 0) / 2;
     const gapToleranceY = (parseFloat(rootStyles.getPropertyValue('--grid-gap-row')) || 0) / 2;
-    const findCardAt = (x: number, y: number) => {
+    const findEntryAt = (x: number, y: number) => {
       for (const entry of entries) {
         const rect = entry.card.getBoundingClientRect();
         if (
@@ -294,11 +263,28 @@ const tagText = accentColor ? darkenUntilContrast(accentColor, tagHoverBg, 4.5) 
           y >= rect.top - gapToleranceY &&
           y <= rect.bottom + gapToleranceY
         ) {
-          return entry.card;
+          return entry;
         }
       }
       return null;
     };
+
+    let activeEntry: Entry | null = null;
+    const resolveActive = () => {
+      if (lastPointerX < 0) return;
+      const nextEntry = findEntryAt(lastPointerX, lastPointerY);
+      if (nextEntry === activeEntry) return;
+      activeEntry?.deactivate();
+      activeEntry = nextEntry;
+      activeEntry?.activate();
+    };
+
+    const onMove = (e: MouseEvent) => {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      resolveActive();
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
 
     let scrollTicking = false;
     const onScroll = () => {
@@ -306,27 +292,28 @@ const tagText = accentColor ? darkenUntilContrast(accentColor, tagHoverBg, 4.5) 
       scrollTicking = true;
       requestAnimationFrame(() => {
         scrollTicking = false;
-        if (lastPointerX < 0) return;
-        const cardUnderPointer = findCardAt(lastPointerX, lastPointerY);
-        if (cardUnderPointer === activeCard) return;
-
-        const activeEntry = entries.find((entry) => entry.card === activeCard);
-        activeEntry?.onLeave();
-
-        const nextEntry = cardUnderPointer && entries.find((entry) => entry.card === cardUnderPointer);
-        if (nextEntry) {
-          nextEntry.onEnter({ clientX: lastPointerX, clientY: lastPointerY } as MouseEvent);
-        }
+        resolveActive();
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    cleanups.push(() => {
-      window.removeEventListener('mousemove', onGlobalMove);
-      window.removeEventListener('scroll', onScroll);
-    });
+    // The pointer leaving the viewport entirely (off into the browser
+    // chrome, another window) fires no mousemove/scroll to resolve
+    // against, so without this the last-active badge would stay on.
+    const onWindowLeave = () => {
+      lastPointerX = -1;
+      activeEntry?.deactivate();
+      activeEntry = null;
+    };
+    document.documentElement.addEventListener('mouseleave', onWindowLeave);
 
-    win.__cardCursorCleanup = () => cleanups.forEach((fn) => fn());
+    win.__cardCursorCleanup = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('scroll', onScroll);
+      document.documentElement.removeEventListener('mouseleave', onWindowLeave);
+      activeEntry?.deactivate();
+      entries.forEach((entry) => entry.card.classList.remove('has-custom-cursor'));
+    };
   });
 </script>
 
