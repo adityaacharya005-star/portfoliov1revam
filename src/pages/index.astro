@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import Contact from '../components/Contact.astro';
 import { hexToRgb, mixRgb, rgbToHex } from '../lib/color';
-import { squigglePath } from '../lib/squiggle';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 
@@ -215,18 +214,6 @@ const heroLines = heroLineWords.map((line) =>
       <p class="works__subheading">A few projects I am proud of.</p>
     </div>
     <WorkGrid entries={work} />
-  </section>
-
-  <section class="section wrapper about-teaser" aria-labelledby="about-teaser-heading">
-    <h2 id="about-teaser-heading" class="about-teaser__nudge">
-      <a href="/about" class="about-teaser__nudge-link">
-        <span class="about-teaser__nudge-text">
-          Here's a little bit about me
-          <svg class="about-teaser__underline" viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true"><path d={squigglePath('about-teaser-nudge')} /></svg>
-        </span>
-        <svg class="about-teaser__arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </a>
-    </h2>
   </section>
 
   <Contact />
@@ -599,100 +586,6 @@ const heroLines = heroLineWords.map((line) =>
     text-align: right;
     font-size: var(--text-small);
     color: var(--color-muted);
-  }
-
-  /* A quiet aside rather than a third major section - "Selected Works"
-     is the page's other heading-led block and keeps the full-weight
-     h2; this one leans on the hero's own italic, personal-voice
-     treatment instead, so it reads as a soft nudge toward /about
-     rather than an equally formal section arriving out of nowhere. */
-  .about-teaser {
-    margin-top: var(--space-8);
-  }
-
-  .about-teaser__nudge {
-    font-size: var(--text-h3);
-    line-height: var(--leading-tight);
-    font-weight: 500;
-    font-style: italic;
-  }
-
-  .about-teaser__nudge-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .about-teaser__nudge-text {
-    position: relative;
-    display: inline-block;
-  }
-
-  /* Same squiggle-underline-on-hover language as the nav and work-card
-     titles - this is the one other internal link on the homepage, so
-     it gets the same "this is a link" cue rather than inventing one. */
-  .about-teaser__underline {
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    width: 100%;
-    height: 7px;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .about-teaser__underline path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    filter: url(#sketch-wobble-small);
-    opacity: 0;
-    transform: scaleX(0.9);
-    transform-origin: left center;
-    transition: opacity var(--duration-fast) var(--ease-standard),
-      transform 260ms var(--ease-entrance);
-  }
-
-  .about-teaser__nudge-link:hover .about-teaser__underline path,
-  .about-teaser__nudge-link:focus-visible .about-teaser__underline path {
-    opacity: 0.85;
-    transform: scaleX(1);
-  }
-
-  /* Hidden at rest, same as the work-card arrow it borrows this
-     language from - the underline already says "this is a link" on
-     hover, the arrow just reinforces where it goes. */
-  .about-teaser__arrow {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    opacity: 0;
-    filter: blur(4px);
-    transform: scale(0.25) translateX(-4px);
-    transition: opacity var(--duration-fast) var(--ease-standard),
-      filter var(--duration-fast) var(--ease-standard),
-      transform var(--duration-fast) var(--ease-standard);
-  }
-
-  .about-teaser__arrow path {
-    filter: url(#sketch-wobble-small);
-  }
-
-  .about-teaser__nudge-link:hover .about-teaser__arrow,
-  .about-teaser__nudge-link:focus-visible .about-teaser__arrow {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1) translateX(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .about-teaser__underline path,
-    .about-teaser__arrow {
-      transition: none;
-    }
   }
 
   @media (min-width: 769px) {
