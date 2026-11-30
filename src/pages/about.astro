@@ -189,7 +189,14 @@ const mementos = [
     top: '56%',
     left: '2%',
     rotate: 5,
-    width: 132,
+    // Measured against the walkman/games art, not eyeballed: each PNG
+    // has its own amount of transparent padding around the actual
+    // object, so matching container widths doesn't match the object's
+    // own rendered size. Widths below are picked so all four objects'
+    // solid pixel bounding boxes (alpha > ~47%) render at roughly the
+    // same physical width, which the walkman/games pair already did
+    // by coincidence and the DVD stack/boots didn't.
+    width: 156,
   },
   {
     id: 'football',
@@ -199,7 +206,7 @@ const mementos = [
     top: '58%',
     left: '50%',
     rotate: -6,
-    width: 140,
+    width: 152,
   },
 ];
 ---
