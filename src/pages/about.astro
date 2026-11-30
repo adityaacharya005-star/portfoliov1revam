@@ -6,6 +6,10 @@ import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
 import portrait from '../assets/images/portrait.jpg';
 import portraitTwo from '../assets/images/portrait-2.jpg';
+import walkmanImg from '../assets/images/about/mementos/walkman.png';
+import gamesImg from '../assets/images/about/mementos/games.png';
+import moviesImg from '../assets/images/about/mementos/movies.png';
+import footballImg from '../assets/images/about/mementos/football.png';
 
 const experience = [
   {
@@ -143,6 +147,60 @@ const offTheClock = [
     name: 'Video games',
     iconPaths: '<rect x="2" y="8.5" width="20" height="9.5" rx="4.5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.8" r="1" fill="currentColor" stroke="none"/><circle cx="18.3" cy="14.2" r="1" fill="currentColor" stroke="none"/>',
   },
+  {
+    name: 'Music',
+    iconPaths: '<circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M10 17V6l11-2v11"/>',
+  },
+];
+
+// A small scattered collage in the same empty patch the chip row
+// above was added for - four real things (not stock icons) that back
+// up Football/Movies/Video games/Music with an actual title or object
+// instead of just naming the category. Floats gently at rest (purely
+// decorative motion, paused under reduced motion) and reveals a short
+// personal line on hover/focus - the one place on this page that asks
+// for a pointer rather than just rewarding one.
+const mementos = [
+  {
+    id: 'walkman',
+    img: walkmanImg,
+    alt: 'A cassette Walkman with headphones',
+    message: "Never owned one — but if I had, it wouldn't leave my ears.",
+    top: '2%',
+    left: '4%',
+    rotate: -7,
+    width: 128,
+  },
+  {
+    id: 'games',
+    img: gamesImg,
+    alt: 'Skyrim, Red Dead Redemption and Need for Speed game cases',
+    message: 'Skyrim, Red Dead Redemption, Need for Speed — my respawn list.',
+    top: '20%',
+    left: '46%',
+    rotate: 6,
+    width: 156,
+  },
+  {
+    id: 'movies',
+    img: moviesImg,
+    alt: 'Se7en, Dune: Part Two, Prisoners and Ra.One DVD cases',
+    message: 'Se7en, Dune: Part Two, Prisoners, Ra.One — the rewatch pile.',
+    top: '56%',
+    left: '2%',
+    rotate: 5,
+    width: 132,
+  },
+  {
+    id: 'football',
+    img: footballImg,
+    alt: 'A pair of football boots',
+    message: 'Still lace up most weekends — five-a-side keeps me honest.',
+    top: '58%',
+    left: '50%',
+    rotate: -6,
+    width: 140,
+  },
 ];
 ---
 
@@ -267,6 +325,20 @@ const offTheClock = [
               </li>
             ))}
           </ul>
+        </div>
+
+        <div class="about__mementos" data-mementos>
+          {mementos.map((item, i) => (
+            <div
+              class="about__memento"
+              style={`--m-top: ${item.top}; --m-left: ${item.left}; --m-rotate: ${item.rotate}deg; --m-width: ${item.width}px; --m-delay: ${i * -1.3}s;`}
+            >
+              <button type="button" class="about__memento-trigger" aria-describedby={`memento-tip-${item.id}`}>
+                <Image src={item.img} alt={item.alt} width={item.width * 2} class="about__memento-image" />
+              </button>
+              <span class="about__memento-tip" id={`memento-tip-${item.id}`} role="tooltip">{item.message}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -842,6 +914,126 @@ const offTheClock = [
     width: 16px;
     height: 16px;
     flex-shrink: 0;
+  }
+
+  /* A loose scattered collage, not a grid - fills the column's own
+     remaining air (Bio/Skills on the other side runs much longer)
+     with real objects rather than stretching the chip rows above to
+     match. Each item's own position/size/tilt is data-driven (the
+     --m-* custom properties set inline above), so this block is just
+     the shared behaviour: the float, the hover lift, the tooltip. */
+  .about__mementos {
+    position: relative;
+    height: 320px;
+    margin-top: var(--space-6);
+  }
+
+  .about__memento {
+    position: absolute;
+    top: var(--m-top);
+    left: var(--m-left);
+    width: var(--m-width);
+  }
+
+  .about__memento-trigger {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    transform: rotate(var(--m-rotate));
+    animation: memento-float 5s ease-in-out var(--m-delay, 0s) infinite;
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .about__memento-trigger:hover,
+  .about__memento-trigger:focus-visible {
+    transform: rotate(0deg) scale(1.08) translateY(-4px);
+    animation-play-state: paused;
+  }
+
+  .about__memento-trigger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  @keyframes memento-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -10px;
+    }
+  }
+
+  .about__memento-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
+  }
+
+  /* Hidden until the trigger is hovered/focused - a small card above
+     the object rather than a native title tooltip, so it can carry
+     the page's own type and timing instead of the browser's plain
+     one. pointer-events: none throughout: it's read, never clicked. */
+  .about__memento-tip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    z-index: 2;
+    width: max-content;
+    max-width: 220px;
+    transform: translate(-50%, 4px) scale(0.92);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: var(--text-label);
+    line-height: var(--leading-normal);
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .about__memento-trigger:hover + .about__memento-tip,
+  .about__memento-trigger:focus-visible + .about__memento-tip {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about__memento-trigger {
+      animation: none;
+      transition: none;
+    }
+
+    .about__memento-tip {
+      transition: none;
+    }
+  }
+
+  /* No room for a scattered collage once the column goes full-width
+     under a long Bio/Skills column above it - a plain wrapping row of
+     the same objects, same hover tooltip, keeps the content instead of
+     dropping it. */
+  @media (max-width: 700px) {
+    .about__mementos {
+      height: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-6) var(--space-5);
+    }
+
+    .about__memento {
+      position: static;
+      width: 110px;
+    }
+
+    .about__memento-trigger {
+      animation: none;
+    }
   }
 
   /* Raised from 768 to 960 - the two-column grid's left/right split
