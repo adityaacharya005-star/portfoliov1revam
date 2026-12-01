@@ -241,9 +241,16 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     grid-template-columns: max-content max-content;
     align-items: stretch;
     row-gap: 1.75rem;
-    /* Bigger than before (2.2%) - the tight gutter read as cramped,
-       especially next to the larger right-column tiles. */
-    column-gap: 4%;
+    /* A fixed unit, not a percentage: this grid's own width is
+       intrinsic (max-content tracks, not stretched to its parent), and
+       a percentage gap against an intrinsically-sized container
+       resolves inconsistently - Chromium renders the gap visually but
+       doesn't count it in the grid's own layout box (clientWidth stays
+       narrower than scrollWidth), so anything flush against that far
+       edge (right-aligned text, matching a tile's edge) gets clipped
+       by the undersized box. 1rem keeps the same ~15.7px gap the old
+       4% was actually rendering, just computed consistently. */
+    column-gap: 1rem;
   }
 
   .hero__group--left {
@@ -300,6 +307,17 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
      italic rows, needed the correction. */
   .hero__group--right .hero__line--sans {
     font-size: clamp(1.8rem, 1.48rem + 1.04vw, 2.2rem);
+  }
+
+  /* This text's box is stretched to match the tiles above/below it in
+     the same column (align-items: stretch on the grid), but the text
+     itself, left-aligned by default, doesn't reach that box's own
+     right edge - leaving a gap against the tiles that isn't there on
+     their own left-aligned side. Right-aligning just this group (the
+     only text group that shares a column with tiles on both its
+     neighbors) flushes its line endings to that shared right edge. */
+  .hero__group--right {
+    text-align: right;
   }
 
   .hero__line--italic {
@@ -503,6 +521,10 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     .hero__group--left,
     .hero__group--right {
       justify-self: stretch;
+    }
+
+    .hero__group--right {
+      text-align: left;
     }
 
     .hero__tile,
