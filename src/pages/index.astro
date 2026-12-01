@@ -279,7 +279,14 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
        is close to the type scale before any of this round's changes,
        just tuned a touch down further for breathing room. */
     font-size: clamp(2.25rem, 1.85rem + 1.3vw, 2.75rem);
-    line-height: 1.02;
+    /* 1.02 (near-zero leading) let a line's descenders - the comma,
+       the apostrophe's dot - sit close enough to the next line's
+       ascenders/cap-height to read as touching, worst on the italic
+       serif's own taller caps ("Aditya"). 1.22 clears that without
+       reopening the "too much air" complaint this was tuned down from
+       - still tighter than typical body-text leading, just no longer
+       tight enough to collide. */
+    line-height: 1.22;
   }
 
   .hero__line--sans {
@@ -397,14 +404,26 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   }
 
-  /* Stretches to fill column 1 (the grid default, so no justify-self
-     or width override) rather than sitting at its own fixed, narrower
-     width - a fixed width here left column 1's leftover space (it's
-     sized to text 3, the widest of the three things sharing it)
-     unclaimed, stacking on top of the real column-gap and making row
-     2's gap to "a product designer" noticeably bigger than row 1 and
-     3's. Stretching absorbs that leftover into the tile itself, so
-     every row's text-to-tile gap is the same real gutter. */
+  /* Row 2's tile (layers) also reaches past its own column - not
+     leftward like row 1's tile below, but rightward, into column 2's
+     own space. "a product designer" is right-aligned (it shares that
+     column's track with tiles stretched to the column's full width),
+     which gives it a ragged left edge: neither of its two lines
+     ("a product" / "designer") is as wide as the column, so each
+     starts well short of the column's own left edge, leaving a gap to
+     the tile noticeably wider than row 1 and row 3's plain
+     column-gap. Extra width (anchored at the tile's existing left
+     edge, which stays at the grid's own left edge) closes most of
+     that, stopping just short of "a product designer"'s own
+     left-most line ("a", measured at 1280px). A matching negative
+     margin-right keeps column 1's own max-content track size
+     unaffected (same device as row 1's tile below, mirrored to the
+     other side), so this doesn't push column 2 - and every right-
+     column tile and text aligned to it - further right. */
+  .hero__tile--left.hero__tile--row-1 {
+    width: 14.5rem;
+    margin-right: -2.4375rem;
+  }
 
   /* Row 1's text ("Hi, it's / Aditya,") is shorter than row 3's ("who
      builds / for impact."), which is what actually sets column 1's
@@ -539,6 +558,15 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
        same sizing every other tile gets here. */
     .hero__tile--right.hero__tile--row-0 {
       margin-left: 0;
+      width: min(220px, 60%);
+    }
+
+    /* Same reset for row 2's tile: its desktop-only rightward reach
+       into column 2 (same device, mirrored) has nothing to reach into
+       once the grid is one column and the text sits above it instead
+       of beside it. */
+    .hero__tile--left.hero__tile--row-1 {
+      margin-right: 0;
       width: min(220px, 60%);
     }
   }
