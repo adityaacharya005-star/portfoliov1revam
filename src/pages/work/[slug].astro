@@ -1563,12 +1563,21 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
     gap: var(--space-2);
     /* align-items: center means this flex child shrink-wraps instead
        of stretching to .screen-item's width, so it has no definite
-       width of its own — and neither does .screen-annotate__frame
-       below it. That left the image inside unable to resolve its
+       width of its own - and neither does .screen-annotate__frame
+       below it, leaving the image inside unable to resolve its own
        `min(220px, 100%)` width (100% of an indefinite ancestor), so it
-       rendered 0x0 until loaded. width: 100% gives this (and the frame
-       below it) a definite width to anchor that percentage against. */
-    width: 100%;
+       rendered 0x0 until loaded.
+
+       The same min(220px, 100%) here, not a plain 100%, fixes that
+       while keeping this wrapper's width identical to the image's own
+       rendered width: width: 100% gave it a definite size too, but
+       stretched it to the full flex column (338px) rather than the
+       220px the image actually renders at, so the tags (centered in
+       this flex box) sat off-center over the image, and the dashed
+       line below (positioned against .screen-annotate__frame, which
+       inherited that same oversized width) overshot the image's right
+       edge into the empty space beside it. */
+    width: min(220px, 100%);
   }
 
   .case-study__body :global(.screen-annotate__tag) {
