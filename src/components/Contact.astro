@@ -5,6 +5,9 @@ import { squigglePath } from '../lib/squiggle';
 import footerPosterSrc from '../assets/images/footer-poster.png';
 
 const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
+// Computed at build time, not hardcoded, so this never goes stale on
+// its own - a rebuild always bakes in the year it was actually built.
+const currentYear = new Date().getFullYear();
 ---
 
 <section class="section contact">
@@ -71,7 +74,7 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
         </div>
       </div>
       <div class="contact__credit">
-        <p class="contact__credit-text">Designed by {site.name}</p>
+        <p class="contact__credit-text">Designed by {site.name} © {currentYear}</p>
         <a href="#top" class="contact__top">
           Top
           <svg class="contact__top-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
