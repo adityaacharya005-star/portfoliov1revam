@@ -31,8 +31,8 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
            opens the page with a mixed roman/italic sentence, this closes
            it the same way, so the two read as one voice bookending the
            whole portfolio rather than a generic big "let's talk" CTA. -->
-      <h2 class="contact__headline" data-headline>
-        Let's grab a <em class="contact__connect">coffee<svg class="contact__connect-underline" viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true"><path d={squigglePath('footer-coffee-underline')} /></svg></em>.
+      <h2 class="contact__headline">
+        Let's grab a <em>coffee</em>.
       </h2>
       <div class="contact__meta">
         <a href={`mailto:${site.email}`} class="underline-link contact__email" target="_blank" rel="noopener noreferrer">
@@ -81,29 +81,8 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
 </section>
 
 <script>
-  // The underline draws itself in once, the first time the footer
-  // scrolls into view - gated the same way as the case-study body's
-  // reveal, so it's never hidden without both motion and
-  // IntersectionObserver support.
   document.addEventListener('astro:page-load', () => {
-    const headline = document.querySelector<HTMLElement>('[data-headline]');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (headline && !prefersReducedMotion && 'IntersectionObserver' in window) {
-      headline.setAttribute('data-reveal', '');
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-revealed');
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.6 },
-      );
-      observer.observe(headline);
-    }
 
     // This component (unlike the hero) renders on every page, some of
     // which never load WorkCard's own script - so the footer video's
@@ -191,52 +170,6 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
 
   .contact__headline em {
     font-style: italic;
-  }
-
-  .contact__connect {
-    position: relative;
-    display: inline-block;
-  }
-
-  /* A hand-inked underline for the one word doing the asking, drawn
-     on once the footer comes into view - the same squiggle vocabulary
-     as the divider above and the nav underlines elsewhere, not a new
-     decorative device, just the biggest use of it on the site. Starts
-     fully drawn (data-reveal unset) so nothing is hidden without JS
-     or when reduced motion is on; the script below only ever adds the
-     hidden starting state for the one case where it can animate in. */
-  .contact__connect-underline {
-    position: absolute;
-    left: -2%;
-    bottom: -0.1em;
-    width: 104%;
-    height: 0.22em;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .contact__connect-underline path {
-    fill: none;
-    stroke: var(--scene-ink);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    filter: url(#sketch-wobble-small);
-    opacity: 0.9;
-  }
-
-  /* data-reveal is only ever added by the script below, once it has
-     confirmed motion is allowed and IntersectionObserver exists - the
-     hidden starting state below can never outlive either of those. */
-  [data-headline][data-reveal] .contact__connect-underline path {
-    stroke-dasharray: 32;
-    stroke-dashoffset: 32;
-    opacity: 0;
-    transition: stroke-dashoffset 900ms var(--ease-entrance), opacity 250ms var(--ease-standard);
-  }
-
-  [data-headline][data-reveal].is-revealed .contact__connect-underline path {
-    stroke-dashoffset: 0;
-    opacity: 0.9;
   }
 
   /* The headline is the one bold move; everything that actually does
