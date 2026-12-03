@@ -28,11 +28,14 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
     <div class="contact__scrim" aria-hidden="true"></div>
     <div class="wrapper contact__content">
       <!-- The one deliberately oversized moment on the site - the hero
-           opens the page with a mixed roman/italic sentence, this closes
-           it the same way, so the two read as one voice bookending the
-           whole portfolio rather than a generic big "let's talk" CTA. -->
+           closes two of its three lines in the same italic serif voice,
+           this picks that up for its own single line, so the two read
+           as one voice bookending the whole portfolio rather than a
+           generic big "let's talk" CTA. Full-phrase italic rather than
+           one accented word, the same way the hero's own italic lines
+           work. -->
       <h2 class="contact__headline">
-        Let's grab a <em>coffee</em>.
+        <em>Pull up a chair.</em>
       </h2>
       <div class="contact__meta">
         <a href={`mailto:${site.email}`} class="underline-link contact__email" target="_blank" rel="noopener noreferrer">
