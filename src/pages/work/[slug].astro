@@ -114,7 +114,7 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
         </dl>
       </div>
 
-      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true" id="case-study-defs">
         <defs>
           <filter id="sketch-wobble" x="-20%" y="-20%" width="140%" height="140%">
             <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="noise" />
@@ -134,16 +134,26 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
           <!-- NeoOS's two persona portraits: same thin-line technique as
                sketch-wobble above, just a touch stronger (these render
                much bigger than an icon, so the same displacement would
-               barely register) and a different seed per persona so
-               Aarav and Sunita don't share the exact same noise pattern
-               - each one reads as drawn separately, not stamped from
-               one filter. -->
+               barely register), a different seed per persona so Aarav
+               and Sunita don't share the exact same noise pattern, and
+               - unlike every other wobble on this page - animated: the
+               turbulence's own baseFrequency drifts continuously, like
+               WigglyPaint's living, never-quite-still line, rather than
+               settling into one fixed displaced shape. The two run
+               different durations (11s/14s) so they drift out of sync
+               with each other instead of breathing in lockstep. Paused
+               at its current frame under reduced motion (script below),
+               same as every other animation on this page. -->
           <filter id="sketch-wobble-portrait" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise">
+              <animate attributeName="baseFrequency" values="0.03;0.045;0.025;0.04;0.03" dur="11s" repeatCount="indefinite" />
+            </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
           </filter>
           <filter id="sketch-wobble-portrait-2" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13" result="noise" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13" result="noise">
+              <animate attributeName="baseFrequency" values="0.032;0.02;0.04;0.028;0.032" dur="14s" repeatCount="indefinite" />
+            </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </defs>
@@ -300,6 +310,15 @@ const accentColorText = data.accentColor ? darkenUntilContrast(data.accentColor,
   // support so content is never hidden if either is unavailable.
   const body = document.querySelector('.case-study__body');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The persona portraits' wobble filters animate continuously (see
+  // their <animate> elements in the defs above) - freeze them at
+  // whatever frame they're on rather than leaving them running, same
+  // as every other animation on this page under reduced motion.
+  const caseStudyDefs = document.getElementById('case-study-defs') as SVGSVGElement | null;
+  if (caseStudyDefs && prefersReducedMotion && typeof caseStudyDefs.pauseAnimations === 'function') {
+    caseStudyDefs.pauseAnimations();
+  }
 
   if (body && !prefersReducedMotion && 'IntersectionObserver' in window) {
     body.setAttribute('data-reveal', '');
