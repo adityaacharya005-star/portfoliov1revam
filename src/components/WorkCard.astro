@@ -33,7 +33,7 @@ const cursorFill = accentColor ? darkenUntilContrast(accentColor, [255, 255, 255
 // as 2.1:1 for the orange). Mirror that same color-mix here so the text
 // color can be darkened against the *actual* resulting background
 // rather than an approximation.
-const colorBg = hexToRgb('#f1eee8');
+const colorBg = hexToRgb('#e9ede4'); // must match --color-bg (tokens.css)
 const tagHoverBg = accentColor ? mixRgb(hexToRgb(accentColor), colorBg, 14) : colorBg;
 const tagText = accentColor ? darkenUntilContrast(accentColor, tagHoverBg, 4.5) : undefined;
 ---

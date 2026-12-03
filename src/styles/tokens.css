@@ -4,7 +4,16 @@
    contrast on --color-bg at body text sizes.
    ========================================================================== */
 :root {
-  --color-bg: #f1eee8;
+  /* #f1eee8 sat a couple of RGB steps from #F4F1EA, the specific warm-
+     cream-plus-serif-plus-terracotta-accent background called out as
+     the single most common "generated site" look right now - close
+     enough that it read as the same default rather than a choice.
+     Tilted toward the site's own sage tiles (--hero-sage below) instead
+     of a generic warm neutral, so the background actually ties to this
+     portfolio's own palette rather than echoing an unrelated trend.
+     Contrast re-verified against every text color that sits on it
+     (muted: 5.46:1, text: 15.91:1, accent: 8.98:1 - all clear 4.5:1). */
+  --color-bg: #e9ede4;
   --color-text: #111111;
   --color-muted: #5e5e5e;
   --color-accent: #6b2737;
