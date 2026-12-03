@@ -296,26 +296,6 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     color: var(--hero-ink);
   }
 
-  /* Plus Jakarta Sans and Newsreader italic don't read the same size at
-     the same declared font-size - measured (canvas text metrics,
-     lowercase x-height only): Plus Jakarta Sans's x-height is ~25px at
-     44px font-size, Newsreader italic's is ~20px at the same 44px.
-     x-height is what actually drives perceived text size, so at a
-     shared font-size "a product designer" (both its lines sans) reads
-     about 25% bigger than the italic lines beside it.
-
-     Scoped to row 2's text specifically (the only fully-sans text
-     group - .hero__group--right only ever matches it), not every sans
-     line: applying this 0.8x (20/25) correction to .hero__line--sans
-     generally was tried first, but it also shrank "Hi, it's" against
-     its own paired line "Aditya," (italic, unaffected) - those two
-     were never the complaint and read fine together at one size; only
-     row 2, standing alone as a same-size sans block next to two all-
-     italic rows, needed the correction. */
-  .hero__group--right .hero__line--sans {
-    font-size: clamp(1.8rem, 1.48rem + 1.04vw, 2.2rem);
-  }
-
   /* This text's box is stretched to match the tiles above/below it in
      the same column (align-items: stretch on the grid), but the text
      itself, left-aligned by default, doesn't reach that box's own
@@ -327,16 +307,26 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     text-align: right;
   }
 
+  /* Roman, not italic: a sans body next to an italic serif accent on
+     one or two words/lines is a cliched AI-portfolio hero pattern
+     regardless of which specific serif sits in the italic slot -
+     swapping the font without dropping the device wouldn't actually
+     fix that. Besley upright carries the serif/sans contrast on its
+     own; its x-height already matches Plus Jakarta Sans's closely
+     (measured: ~24px vs ~25px at a shared 44px font-size, canvas text
+     metrics), so unlike Newsreader italic (~20px, a real 25%
+     mismatch) these need no separate size correction to read as the
+     same size as the sans lines beside them. */
   .hero__line--italic {
-    font-family: 'Newsreader', var(--font-serif);
-    font-style: italic;
+    font-family: var(--font-serif);
+    font-style: normal;
     font-weight: 400;
     color: var(--hero-ink);
   }
 
   .hero__line--italic-muted {
-    font-family: 'Newsreader', var(--font-serif);
-    font-style: italic;
+    font-family: var(--font-serif);
+    font-style: normal;
     font-weight: 400;
     color: var(--hero-muted);
   }
@@ -428,9 +418,9 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
   /* Row 1's text ("Hi, it's / Aditya,") is shorter than row 3's ("who
      builds / for impact."), which is what actually sets column 1's
      width (a grid track sizes to its widest participant) - so row 1
-     was left with ~62px of dead space in column 1 before reaching its
-     tile, on top of the real column-gap, while row 3 (the one that
-     defines the column) had none.
+     was left with dead space in column 1 before reaching its tile, on
+     top of the real column-gap, while row 3 (the one that defines the
+     column) had none.
 
      Spanning both columns to reach into that dead space was tried
      first - it put this tile in column 1's own track too, which grid's
@@ -442,10 +432,13 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
      paired with extra width so the right edge stays exactly where
      every other right-column tile's does. Measured against this exact
      copy and type scale (1280px viewport), same as the other tuned
-     values in this file (11rem above, the clamp() sizes below). */
+     values in this file (11rem above, the clamp() sizes below) -
+     re-measured after the hero/footer switched from Newsreader italic
+     to Besley roman (see .hero__line--italic above), since that
+     changed "Aditya,"'s own width and, with it, every number here. */
   .hero__tile--right.hero__tile--row-0 {
-    margin-left: -3.9rem;
-    width: 16.4rem;
+    margin-left: -4.94rem;
+    width: 17.48rem;
   }
 
   @keyframes hero-tile-in {

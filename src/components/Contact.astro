@@ -28,14 +28,12 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
     <div class="contact__scrim" aria-hidden="true"></div>
     <div class="wrapper contact__content">
       <!-- The one deliberately oversized moment on the site - the hero
-           closes two of its three lines in the same italic serif voice,
-           this picks that up for its own single line, so the two read
-           as one voice bookending the whole portfolio rather than a
-           generic big "let's talk" CTA. Full-phrase italic rather than
-           one accented word, the same way the hero's own italic lines
-           work. -->
+           closes two of its three lines in the same serif voice
+           (Besley, the site-wide serif), this picks that up for its
+           own single line, so the two read as one voice bookending the
+           whole portfolio rather than a generic big "let's talk" CTA. -->
       <h2 class="contact__headline">
-        <em>Pull up a chair.</em>
+        Pull up a chair.
       </h2>
       <div class="contact__meta">
         <a href={`mailto:${site.email}`} class="underline-link contact__email" target="_blank" rel="noopener noreferrer">
@@ -169,10 +167,6 @@ const footerPoster = await getImage({ src: footerPosterSrc, width: 1280 });
     line-height: var(--leading-tight);
     max-width: 16ch;
     color: var(--scene-text);
-  }
-
-  .contact__headline em {
-    font-style: italic;
   }
 
   /* The headline is the one bold move; everything that actually does
