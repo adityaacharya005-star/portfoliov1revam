@@ -312,11 +312,12 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
      regardless of which specific serif sits in the italic slot -
      swapping the font without dropping the device wouldn't actually
      fix that. Besley upright carries the serif/sans contrast on its
-     own; its x-height already matches Plus Jakarta Sans's closely
-     (measured: ~24px vs ~25px at a shared 44px font-size, canvas text
-     metrics), so unlike Newsreader italic (~20px, a real 25%
-     mismatch) these need no separate size correction to read as the
-     same size as the sans lines beside them. */
+     own; its x-height matches the site's sans (Bricolage Grotesque)
+     exactly at a shared 44px font-size (measured: 24px vs 24px, canvas
+     text metrics), so unlike Newsreader italic (~20px against the
+     sans's ~25px, a real 25% mismatch) these need no separate size
+     correction to read as the same size as the sans lines beside
+     them. */
   .hero__line--italic {
     font-family: var(--font-serif);
     font-style: normal;
