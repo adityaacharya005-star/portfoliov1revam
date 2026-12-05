@@ -752,9 +752,20 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
   @media (min-width: 769px) {
     /* Floats the headline near the vertical middle of the first screen,
        rather than anchored to the top under the nav - open air above
-       and below it, in place of a fixed top/bottom rhythm. */
+       and below it, in place of a fixed top/bottom rhythm.
+       min-height tracks the viewport itself (minus the header's own
+       78px, measured live - the header isn't in a position to expose
+       that as a CSS variable, and it's constant across breakpoints)
+       rather than a vh-with-a-px-cap compromise: the old min(78vh,
+       760px) rendered fine on a typical laptop screen (78vh already
+       landed under 760px there) but silently stopped growing past
+       760px on anything taller - on a 1920x1080 display that left the
+       hero roughly 240px short of the fold, with "Selected Works"
+       actually visible before any scrolling, which breaks this site's
+       own one-section-per-screen rule. Filling the full remaining
+       screen removes that slack instead of capping it. */
     .hero {
-      min-height: min(78vh, 760px);
+      min-height: calc(100svh - 78px);
       align-items: center;
       margin-top: 0;
       padding-block: var(--space-8);
