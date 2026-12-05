@@ -90,27 +90,9 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
             aria-hidden="true"
             style={`animation-delay: ${cell.delay}ms;`}
           >
-            <svg viewBox="0 0 48 48" class="hero__tile-art">
-              {cell.id === 'lizard' ? (
-                <g>
-                  <path d="M14 30 Q8 30 8 24 Q8 18 14 18 Q18 14 24 16 Q30 12 36 16 Q40 18 38 22 Q36 24 32 22 Q30 26 24 24 Q18 28 14 30 Z" />
-                  <path d="M38 22 Q44 24 42 30 Q40 34 36 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-                  <circle cx="34.5" cy="17.5" r="1.6" fill="var(--hero-sage)" />
-                </g>
-              ) : cell.id === 'layers' ? (
-                <g>
-                  <rect x="8" y="26" width="28" height="12" rx="4" fill="#5B6359" transform="rotate(-3 22 32)" />
-                  <rect x="10" y="17" width="28" height="12" rx="4" fill="#2C302B" transform="rotate(2 24 23)" />
-                  <rect x="9" y="8" width="28" height="12" rx="4" fill="#111111" transform="rotate(-2 23 14)" />
-                </g>
-              ) : (
-                <g>
-                  <rect x="7" y="5" width="34" height="10" rx="5" />
-                  <path d="M9 16 H39 L34 39 Q34 42 30 42 H18 Q14 42 14 39 Z" />
-                  <path d="M19 3 Q17 0 19 -3 M26 3 Q24 0 26 -3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                </g>
-              )}
-            </svg>
+            <video class="hero__tile-video" autoplay loop muted playsinline
+              src={cell.id === 'lizard' ? '/videos/hero-preview/row1-lounge.mp4' : cell.id === 'layers' ? '/videos/hero-preview/row2-sketch.mp4' : '/videos/hero-preview/row3-football.mp4'}
+            ></video>
           </span>
         ),
       )}
@@ -382,6 +364,8 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
      the words, on its own delay well after the text has settled, so it
      reads as a second, later beat rather than racing the sentence. */
   .hero__tile {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -447,6 +431,15 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       opacity: 1;
       transform: scale(1);
     }
+  }
+
+  .hero__tile-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
   }
 
   .hero__tile-art {
@@ -544,6 +537,13 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     .hero__tile--left {
       justify-self: start;
       width: min(220px, 60%);
+      /* Single column means each tile now has a grid row to itself
+         instead of sharing one with text to stretch against, and the
+         video inside is absolutely positioned (for object-fit), so it
+         contributes no intrinsic height either - without this the
+         tile collapsed to ~2px tall. Matches the video's own native
+         640/360 ratio so nothing gets stretched or cropped oddly. */
+      aspect-ratio: 640 / 360;
     }
 
     /* The desktop-only fix for row 1's wider gap (a negative margin
