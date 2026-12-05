@@ -504,7 +504,11 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     transform: scale(0.9);
     box-shadow: var(--tile-glow-rest);
     animation: hero-tile-in 700ms var(--ease-entrance) forwards, hero-tile-glow-pulse 5s ease-in-out infinite;
-    transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+    /* Grow gets its own slower, decelerating curve (the same one the
+       entrance itself uses) rather than the snappier --ease-standard
+       the glow keeps - a quick linear-ish ease reads more like a toggle
+       flipping than an object actually settling into a larger size. */
+    transition: box-shadow var(--duration-fast) var(--ease-standard), transform 320ms var(--ease-entrance);
     z-index: 0;
   }
 
