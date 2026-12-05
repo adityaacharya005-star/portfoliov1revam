@@ -438,7 +438,8 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     justify-content: center;
     background: var(--hero-sage);
     border: 1px solid var(--hero-ink);
-    border-radius: 0;
+    border-radius: var(--radius-media);
+    min-height: 150px;
     opacity: 0;
     transform: scale(0.9);
     animation: hero-tile-in 700ms var(--ease-entrance) forwards;
@@ -588,6 +589,13 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
          tile collapsed to ~2px tall. Matches the video's own native
          640/360 ratio so nothing gets stretched or cropped oddly. */
       aspect-ratio: 640 / 360;
+      /* The desktop min-height below (for a more balanced, less
+         extreme-landscape tile) would otherwise apply here too, and
+         at this width it overpowers the aspect-ratio above, pushing
+         these toward square and adding ~250px of extra page height
+         across all three stacked tiles - reset it back to auto so
+         this breakpoint keeps its own already-reasonable proportions. */
+      min-height: 0;
     }
 
     /* The desktop-only fix for row 1's wider gap (a negative margin
