@@ -105,7 +105,7 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
               loop
               muted
               playsinline
-              preload="metadata"
+              preload="auto"
               poster={`/images/hero/${heroTileMedia[cell.id].slug}-poster.webp`}
               aria-label={heroTileMedia[cell.id].alt}
               data-hero-tile-video
@@ -146,17 +146,21 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       onScroll();
     });
 
-    // Hero tile clips: hover to play on a mouse/trackpad, tap to
-    // toggle on touch - static on their own poster frame otherwise.
-    // Skipped entirely under reduced motion (these just never play),
-    // the same handling as every other animation on this page.
+    // Hero tile clips: each plays once, unprompted, right as it finishes
+    // its own entrance pop-in (not on a shared/fixed delay - firing off
+    // that tile's own animationend keeps the first tile from lagging
+    // behind the others). After that one play, it hands off to hover to
+    // play on a mouse/trackpad, or tap to toggle on touch - static on
+    // its own poster frame the rest of the time. Skipped entirely under
+    // reduced motion (these just never play), same as every other
+    // animation on this page.
     document.addEventListener('astro:page-load', () => {
       const win2 = window as unknown as { __heroTileCleanup?: () => void };
       win2.__heroTileCleanup?.();
 
-      const videos = document.querySelectorAll<HTMLVideoElement>('[data-hero-tile-video]');
+      const tiles = document.querySelectorAll<HTMLElement>('.hero__tile');
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (videos.length === 0 || prefersReducedMotion) return;
+      if (tiles.length === 0 || prefersReducedMotion) return;
 
       // Checked once at setup, not per event: a device doesn't switch
       // between a mouse and a touchscreen mid-session, and re-checking
@@ -164,37 +168,70 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const cleanupFns: (() => void)[] = [];
 
-      videos.forEach((video) => {
+      tiles.forEach((tile) => {
+        const video = tile.querySelector<HTMLVideoElement>('[data-hero-tile-video]');
+        if (!video) return;
+
         const stop = () => {
           video.pause();
           video.currentTime = 0;
         };
 
-        if (canHover) {
-          const onEnter = () => void video.play().catch(() => {});
-          video.addEventListener('mouseenter', onEnter);
-          video.addEventListener('mouseleave', stop);
-          cleanupFns.push(() => {
-            video.removeEventListener('mouseenter', onEnter);
-            video.removeEventListener('mouseleave', stop);
-          });
-        } else {
-          // No :hover to sync the glow to here, so the tap toggles a
-          // class driving it directly instead - same CSS that answers
-          // :hover on a mouse (see .hero__tile.is-playing below).
-          const tile = video.closest<HTMLElement>('.hero__tile');
-          const onClick = () => {
-            if (video.paused) {
-              void video.play().catch(() => {});
-              tile?.classList.add('is-playing');
-            } else {
-              stop();
-              tile?.classList.remove('is-playing');
-            }
+        const attachInteraction = () => {
+          if (canHover) {
+            const onEnter = () => void video.play().catch(() => {});
+            video.addEventListener('mouseenter', onEnter);
+            video.addEventListener('mouseleave', stop);
+            cleanupFns.push(() => {
+              video.removeEventListener('mouseenter', onEnter);
+              video.removeEventListener('mouseleave', stop);
+            });
+          } else {
+            // No :hover to sync the glow/zoom to here, so the tap
+            // toggles a class driving them directly instead - same CSS
+            // that answers :hover on a mouse (see .hero__tile.is-playing
+            // below).
+            const onClick = () => {
+              if (video.paused) {
+                void video.play().catch(() => {});
+                tile.classList.add('is-playing');
+              } else {
+                stop();
+                tile.classList.remove('is-playing');
+              }
+            };
+            video.addEventListener('click', onClick);
+            cleanupFns.push(() => video.removeEventListener('click', onClick));
+          }
+        };
+
+        // The clip's `loop` attribute is for the hover/tap phase only -
+        // turned off for this first, unprompted play so `ended` actually
+        // fires once instead of looping forever unseen.
+        const playOnce = () => {
+          video.loop = false;
+          const onEnded = () => {
+            video.removeEventListener('ended', onEnded);
+            stop();
+            video.loop = true;
+            attachInteraction();
           };
-          video.addEventListener('click', onClick);
-          cleanupFns.push(() => video.removeEventListener('click', onClick));
-        }
+          video.addEventListener('ended', onEnded);
+          cleanupFns.push(() => video.removeEventListener('ended', onEnded));
+          void video.play().catch(() => {
+            // Autoplay blocked - skip straight to hover/tap.
+            video.loop = true;
+            attachInteraction();
+          });
+        };
+
+        const onEntranceDone = (event: AnimationEvent) => {
+          if (event.animationName !== 'hero-tile-in') return;
+          tile.removeEventListener('animationend', onEntranceDone);
+          playOnce();
+        };
+        tile.addEventListener('animationend', onEntranceDone);
+        cleanupFns.push(() => tile.removeEventListener('animationend', onEntranceDone));
       });
 
       win2.__heroTileCleanup = () => cleanupFns.forEach((fn) => fn());
@@ -492,11 +529,28 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     box-shadow: var(--tile-glow-active);
   }
 
+  /* The zoom lives on the video, not the tile itself: scaling the tile
+     would collide with hero-tile-in's own (already-finished) transform
+     and risk the exact same frozen-value cascade issue as the box-shadow
+     above, plus it'd overlap neighbouring tiles/text. The video is
+     outside hero-tile-in's reach, cropped cleanly by the tile's own
+     overflow: hidden, and reads as the familiar "photo zooms in its
+     frame" hover affordance - plain visible feedback that something's
+     interactive, without a play icon. */
+  .hero__tile.is-playing .hero__tile-video {
+    transform: scale(1.06);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .hero__tile:hover,
     .hero__tile:focus-visible {
       animation-name: hero-tile-in, none;
       box-shadow: var(--tile-glow-active);
+    }
+
+    .hero__tile:hover .hero__tile-video,
+    .hero__tile:focus-visible .hero__tile-video {
+      transform: scale(1.06);
     }
   }
 
@@ -561,7 +615,9 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     height: 100%;
     object-fit: cover;
     border-radius: inherit;
-    cursor: pointer;
+    cursor: default;
+    transform: scale(1);
+    transition: transform var(--duration-fast) var(--ease-standard);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -587,6 +643,16 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     .hero__tile:focus-visible,
     .hero__tile.is-playing {
       box-shadow: var(--tile-glow-rest);
+    }
+
+    .hero__tile-video {
+      transition: none;
+    }
+
+    .hero__tile:hover .hero__tile-video,
+    .hero__tile:focus-visible .hero__tile-video,
+    .hero__tile.is-playing .hero__tile-video {
+      transform: scale(1);
     }
   }
 
