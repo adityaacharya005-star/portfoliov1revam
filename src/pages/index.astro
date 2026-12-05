@@ -24,7 +24,17 @@ type HeroWord = { text: string };
 type HeroCell =
   | { type: 'text'; lines: { style: 'sans' | 'italic' | 'italic-muted'; words: HeroWord[] }[] }
   | { type: 'tile'; id: HeroTileKind };
-type HeroTileKind = 'lizard' | 'layers' | 'coffee';
+type HeroTileKind = 'lounge' | 'sketch' | 'football';
+
+// Each tile is a short looping clip (hover to play on a mouse, tap to
+// play on touch - see the script below), static at rest on its own
+// poster frame. slug names both public/videos/hero/<slug>.{mp4,webm}
+// and public/images/hero/<slug>-poster.webp.
+const heroTileMedia: Record<HeroTileKind, { slug: string; alt: string }> = {
+  lounge: { slug: 'row1-lounge', alt: 'Aditya relaxing on the couch, watching TV' },
+  sketch: { slug: 'row2-sketch', alt: 'Aditya sketching a UI wireframe on a drawing tablet at his desk' },
+  football: { slug: 'row3-football', alt: 'Aditya studying a football play diagram on a glowing tactics board' },
+};
 
 const heroRows: { left: HeroCell; right: HeroCell }[] = [
   {
@@ -35,10 +45,10 @@ const heroRows: { left: HeroCell; right: HeroCell }[] = [
         { style: 'italic', words: [{ text: 'Aditya,' }] },
       ],
     },
-    right: { type: 'tile', id: 'lizard' },
+    right: { type: 'tile', id: 'lounge' },
   },
   {
-    left: { type: 'tile', id: 'layers' },
+    left: { type: 'tile', id: 'sketch' },
     right: {
       type: 'text',
       lines: [
@@ -55,7 +65,7 @@ const heroRows: { left: HeroCell; right: HeroCell }[] = [
         { style: 'italic-muted', words: [{ text: 'for' }, { text: 'impact.' }] },
       ],
     },
-    right: { type: 'tile', id: 'coffee' },
+    right: { type: 'tile', id: 'football' },
   },
 ];
 
@@ -90,9 +100,19 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
             aria-hidden="true"
             style={`animation-delay: ${cell.delay}ms;`}
           >
-            <video class="hero__tile-video" autoplay loop muted playsinline
-              src={cell.id === 'lizard' ? '/videos/hero-preview/row1-lounge.mp4' : cell.id === 'layers' ? '/videos/hero-preview/row2-sketch.mp4' : '/videos/hero-preview/row3-football.mp4'}
-            ></video>
+            <video
+              class="hero__tile-video"
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              poster={`/images/hero/${heroTileMedia[cell.id].slug}-poster.webp`}
+              aria-label={heroTileMedia[cell.id].alt}
+              data-hero-tile-video
+            >
+              <source src={`/videos/hero/${heroTileMedia[cell.id].slug}.webm`} type="video/webm" />
+              <source src={`/videos/hero/${heroTileMedia[cell.id].slug}.mp4`} type="video/mp4" />
+            </video>
           </span>
         ),
       )}
@@ -124,6 +144,54 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       window.addEventListener('scroll', onScroll, { passive: true });
       win.__heroScrollCueHandler = onScroll;
       onScroll();
+    });
+
+    // Hero tile clips: hover to play on a mouse/trackpad, tap to
+    // toggle on touch - static on their own poster frame otherwise.
+    // Skipped entirely under reduced motion (these just never play),
+    // the same handling as every other animation on this page.
+    document.addEventListener('astro:page-load', () => {
+      const win2 = window as unknown as { __heroTileCleanup?: () => void };
+      win2.__heroTileCleanup?.();
+
+      const videos = document.querySelectorAll<HTMLVideoElement>('[data-hero-tile-video]');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (videos.length === 0 || prefersReducedMotion) return;
+
+      // Checked once at setup, not per event: a device doesn't switch
+      // between a mouse and a touchscreen mid-session, and re-checking
+      // on every interaction would be wasted work.
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const cleanupFns: (() => void)[] = [];
+
+      videos.forEach((video) => {
+        const stop = () => {
+          video.pause();
+          video.currentTime = 0;
+        };
+
+        if (canHover) {
+          const onEnter = () => void video.play().catch(() => {});
+          video.addEventListener('mouseenter', onEnter);
+          video.addEventListener('mouseleave', stop);
+          cleanupFns.push(() => {
+            video.removeEventListener('mouseenter', onEnter);
+            video.removeEventListener('mouseleave', stop);
+          });
+        } else {
+          const onClick = () => {
+            if (video.paused) {
+              void video.play().catch(() => {});
+            } else {
+              stop();
+            }
+          };
+          video.addEventListener('click', onClick);
+          cleanupFns.push(() => video.removeEventListener('click', onClick));
+        }
+      });
+
+      win2.__heroTileCleanup = () => cleanupFns.forEach((fn) => fn());
     });
   </script>
 
@@ -212,13 +280,12 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
      Colour/type variables scoped here rather than the site's own
      --color-text/--color-muted, which sit a few points off this
      brief's own #181816/#5A5854 - nothing elsewhere on the site
-     shifts. --hero-icon-ink is the icons' own flatter #111111, kept
-     distinct from the card borders/shadows' #181816. */
+     shifts. --hero-sage is the tiles' loading-state background,
+     showing briefly under each poster image before it decodes. */
   .hero__headline {
     --hero-ink: #181816;
     --hero-muted: #5a5854;
     --hero-sage: #bfcfbb;
-    --hero-icon-ink: #111111;
     display: grid;
     grid-template-columns: max-content max-content;
     align-items: stretch;
@@ -440,22 +507,13 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     height: 100%;
     object-fit: cover;
     border-radius: inherit;
+    cursor: pointer;
   }
 
-  .hero__tile-art {
-    width: 38%;
-    height: 38%;
-    color: var(--hero-icon-ink);
-    fill: currentColor;
-    overflow: visible;
-  }
-
-  /* One shared gesture for all five: the card lifts slightly, its hard
-     shadow stretching to match, like picking a postcard up off a table
-     - rather than a different trick per icon, so the set reads as one
-     disciplined idea. Mouse/trackpad only: a touch tap has no hover to
-     answer, so nothing here is the only way to notice these are
-     illustrations, just a bonus for lingering. */
+  /* One shared gesture: the card lifts slightly, its hard shadow
+     stretching to match, like picking a postcard up off a table.
+     Mouse/trackpad only: a touch tap has no hover to answer - there,
+     the script below starts/stops the clip directly on tap instead. */
   @media (hover: hover) and (pointer: fine) {
     .hero__tile:hover,
     .hero__tile:focus-visible {
