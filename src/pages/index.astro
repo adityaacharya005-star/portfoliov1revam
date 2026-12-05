@@ -554,9 +554,20 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     z-index: 1;
   }
 
+  /* Gated on .hero__tile--entered, not plain .hero__tile:hover: :hover
+     fires natively the instant the pointer is over the box, with no
+     regard for whether our JS has added that class yet - and for the
+     first ~0.6-1.5s after load (before the tile's own entrance has
+     actually finished), it hasn't. Without this gate, a hover in that
+     window would flip hero-tile-in out of animation-name same as below,
+     then back in the moment the mouse left - restarting it, and
+     flashing the tile through its pre-entrance opacity: 0 for the
+     length of its own delay. Before .hero__tile--entered exists, hover
+     here simply does nothing yet, same as the hover-to-play behaviour
+     itself not being wired up until the intro play finishes. */
   @media (hover: hover) and (pointer: fine) {
-    .hero__tile:hover,
-    .hero__tile:focus-visible {
+    .hero__tile--entered:hover,
+    .hero__tile--entered:focus-visible {
       animation-name: none, none;
       box-shadow: var(--tile-glow-active);
       transform: scale(1.1);
