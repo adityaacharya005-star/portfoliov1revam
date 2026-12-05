@@ -168,9 +168,19 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const cleanupFns: (() => void)[] = [];
 
+      // Each clip is a quiet, continuous ambient loop with no single big
+      // "reveal" moment - so the issue isn't that the action is late,
+      // it's that at normal speed it's too subtle to read as motion in
+      // the brief window someone actually hovers or glances at it.
+      // Playing it back faster (both the once-on-load play and every
+      // hover/tap play after) makes that motion legible sooner, without
+      // slicing the clip or losing the loop.
+      const HERO_TILE_PLAYBACK_RATE = 1.6;
+
       tiles.forEach((tile) => {
         const video = tile.querySelector<HTMLVideoElement>('[data-hero-tile-video]');
         if (!video) return;
+        video.playbackRate = HERO_TILE_PLAYBACK_RATE;
 
         const stop = () => {
           video.pause();
