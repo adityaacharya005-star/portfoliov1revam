@@ -85,7 +85,7 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     <h1 class="hero__headline">
       {heroCells.map((cell) =>
         cell.type === 'text' ? (
-          <div class={`hero__group hero__group--${cell.column}`}>
+          <div class={`hero__group hero__group--${cell.column} hero__group--row-${cell.rowIndex}`}>
             {cell.lines.map((line) => (
               <span class={`hero__line hero__line--${line.style}`}>{line.words.map((word) => (
                   <span class="hero__word">
@@ -783,17 +783,40 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
   @media (max-width: 640px) {
     /* The desktop two-column grid (tiles stretched to match "a product
        designer") doesn't hold up this narrow - a stretched tile would
-       end up full-width anyway, so it collapses to one column. order:
-       -1 on every text group floats all three text blocks above all
-       three tiles (ties keep their own relative DOM order), rather
-       than alternating text/tile/text/tile with row 2 reversed. */
+       end up full-width anyway, so it collapses to one column. Each
+       row's text and its own tile are given explicit order (text0,
+       tile0, text1, tile1, text2, tile2) so they read as one pair at a
+       time, in step with the sentence - the DOM's own row order isn't
+       enough on its own since row 1 reverses which side is the tile
+       (left there, right everywhere else), which would otherwise put
+       two tiles back to back. */
     .hero__headline {
       grid-template-columns: 1fr;
       row-gap: var(--space-3);
     }
 
-    .hero__group {
-      order: -1;
+    .hero__group--row-0 {
+      order: 0;
+    }
+
+    .hero__tile--row-0 {
+      order: 1;
+    }
+
+    .hero__group--row-1 {
+      order: 2;
+    }
+
+    .hero__tile--row-1 {
+      order: 3;
+    }
+
+    .hero__group--row-2 {
+      order: 4;
+    }
+
+    .hero__tile--row-2 {
+      order: 5;
     }
 
     .hero__group--left,
