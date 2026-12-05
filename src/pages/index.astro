@@ -113,6 +113,21 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
               <source src={`/videos/hero/${heroTileMedia[cell.id].slug}.webm`} type="video/webm" />
               <source src={`/videos/hero/${heroTileMedia[cell.id].slug}.mp4`} type="video/mp4" />
             </video>
+            {/* Covers the video until it's actually playing, then fades
+                out - the same device WorkCard uses for its own thumbnail
+                videos. The <video poster> attribute alone isn't enough:
+                a video's first decoded frame doesn't always match its
+                poster image exactly (recompression, color handling), so
+                the moment playback actually starts can read as a visible
+                pop/cut from poster to live video - this covers that
+                moment with a crossfade instead. */}
+            <img
+              class="hero__tile-poster"
+              src={`/images/hero/${heroTileMedia[cell.id].slug}-poster.webp`}
+              alt=""
+              aria-hidden="true"
+              data-hero-tile-poster
+            />
           </span>
         ),
       )}
@@ -185,7 +200,16 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
         const stop = () => {
           video.pause();
           video.currentTime = 0;
+          tile.classList.remove('hero__tile--video-playing');
         };
+
+        // Tracks the video's own "playing" event, not hover/tap intent -
+        // fires once decoding has actually produced a visible frame,
+        // which is what the poster crossfade needs to wait for rather
+        // than firing the instant play() is called.
+        const onPlaying = () => tile.classList.add('hero__tile--video-playing');
+        video.addEventListener('playing', onPlaying);
+        cleanupFns.push(() => video.removeEventListener('playing', onPlaying));
 
         const attachInteraction = () => {
           if (canHover) {
@@ -653,6 +677,27 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     cursor: default;
   }
 
+  /* Sits on top of the <video>, showing the same frame instantly while
+     it decodes, then fades out once hero__tile--video-playing lands
+     (see the script's "playing" listener above) - never an abrupt swap
+     from a frozen poster straight into motion. Same device as
+     .work-card__poster. */
+  .hero__tile-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease-standard);
+  }
+
+  .hero__tile--video-playing .hero__tile-poster {
+    opacity: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hero__word-text,
     .hero__tile {
@@ -679,6 +724,10 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     .hero__tile.is-playing {
       box-shadow: var(--tile-glow-rest);
       transform: none;
+    }
+
+    .hero__tile-poster {
+      transition: none;
     }
   }
 
