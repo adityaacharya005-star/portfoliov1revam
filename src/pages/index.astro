@@ -749,8 +749,16 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     color: var(--color-muted);
   }
 
-  @media (min-width: 769px) {
-    /* Floats the headline near the vertical middle of the first screen,
+  @media (min-width: 641px) {
+    /* Starts right where the mobile stacking query below ends (max-width:
+       640px) - it used to start at 769px instead, leaving a 641-768px
+       gap where the hero got neither the mobile layout nor this
+       min-height/centering treatment, just the bare base rule's fixed
+       padding with no viewport-height awareness at all. That gap is
+       exactly where "Selected Works" edged into the first screen at
+       768px wide (measured, not assumed: worksTop landed 8px above the
+       viewport's own bottom edge there before this fix).
+       Floats the headline near the vertical middle of the first screen,
        rather than anchored to the top under the nav - open air above
        and below it, in place of a fixed top/bottom rhythm.
        min-height tracks the viewport itself (minus the header's own
