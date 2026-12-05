@@ -24,7 +24,7 @@ type HeroWord = { text: string };
 type HeroCell =
   | { type: 'text'; lines: { style: 'sans' | 'italic' | 'italic-muted'; words: HeroWord[] }[] }
   | { type: 'tile'; id: HeroTileKind };
-type HeroTileKind = 'lounge' | 'sketch' | 'football';
+type HeroTileKind = 'lounge' | 'sketch' | 'presenting';
 
 // Each tile is a short looping clip (hover to play on a mouse, tap to
 // play on touch - see the script below), static at rest on its own
@@ -33,7 +33,7 @@ type HeroTileKind = 'lounge' | 'sketch' | 'football';
 const heroTileMedia: Record<HeroTileKind, { slug: string; alt: string }> = {
   lounge: { slug: 'row1-lounge', alt: 'Aditya relaxing on the couch, watching TV' },
   sketch: { slug: 'row2-sketch', alt: 'Aditya sketching a UI wireframe on a drawing tablet at his desk' },
-  football: { slug: 'row3-football', alt: 'Aditya studying a football play diagram on a glowing tactics board' },
+  presenting: { slug: 'row3-presenting', alt: 'Aditya presenting a UX flow diagram to colleagues around a meeting table' },
 };
 
 const heroRows: { left: HeroCell; right: HeroCell }[] = [
@@ -65,7 +65,7 @@ const heroRows: { left: HeroCell; right: HeroCell }[] = [
         { style: 'italic-muted', words: [{ text: 'for' }, { text: 'impact.' }] },
       ],
     },
-    right: { type: 'tile', id: 'football' },
+    right: { type: 'tile', id: 'presenting' },
   },
 ];
 
@@ -418,11 +418,13 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     }
   }
 
-  /* Flat frame: a crisp 1px border, square corners, no offset shadow -
-     the tactile neo-retro card look this used to have (rounded
-     corners + a hard drop shadow) fought with the photographic clips
-     now inside it, which already carry their own depth. The right-
-     column tiles (row 1's lounge scene, row 3's football desk)
+  /* Flat frame: a crisp 1px border, a slight rounded corner (reusing
+     --radius-media - its own token comment already calls out exactly
+     this use, "framed photo/video thumbnails"), no offset shadow -
+     the tactile neo-retro card look this used to have (a harder
+     shadow + a hover lift) fought with the photographic clips now
+     inside it, which already carry their own depth. The right-column
+     tiles (row 1's lounge scene, row 3 presenting to colleagues)
      default to grid's own stretch, growing to fill column 2's full
      width - set by "a product designer", the widest thing sharing
      that column - so their right edge lines up with that text's own
