@@ -179,11 +179,17 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
             video.removeEventListener('mouseleave', stop);
           });
         } else {
+          // No :hover to sync the glow to here, so the tap toggles a
+          // class driving it directly instead - same CSS that answers
+          // :hover on a mouse (see .hero__tile.is-playing below).
+          const tile = video.closest<HTMLElement>('.hero__tile');
           const onClick = () => {
             if (video.paused) {
               void video.play().catch(() => {});
+              tile?.classList.add('is-playing');
             } else {
               stop();
+              tile?.classList.remove('is-playing');
             }
           };
           video.addEventListener('click', onClick);
@@ -433,6 +439,20 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
      delay well after the text has settled, so it reads as a second,
      later beat rather than racing the sentence. */
   .hero__tile {
+    /* A warm glow instead of a play icon: every clip already has its
+       own light source inside it (a TV, a desk lamp, a projector
+       screen), so this reads as that light bleeding out through the
+       frame rather than a UI affordance bolted on. box-shadow, not a
+       pseudo-element, because this tile's own overflow: hidden (for
+       the video's object-fit/rounded corner) would clip anything
+       positioned outside the box except a shadow, which the spec
+       exempts from an element's own overflow clipping.
+       Breathes slowly at rest (barely there, just enough to read as
+       "alive"); blooms brighter in .is-playing/:hover below, at the
+       exact moment the clip starts - feedback that confirms hovering
+       did something, not just mood lighting. */
+    --tile-glow-rest: 0 0 20px 2px rgba(240, 170, 90, 0.15);
+    --tile-glow-active: 0 0 36px 6px rgba(240, 170, 90, 0.45);
     position: relative;
     overflow: hidden;
     display: flex;
@@ -444,7 +464,40 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     min-height: 150px;
     opacity: 0;
     transform: scale(0.9);
-    animation: hero-tile-in 700ms var(--ease-entrance) forwards;
+    box-shadow: var(--tile-glow-rest);
+    animation: hero-tile-in 700ms var(--ease-entrance) forwards, hero-tile-glow-pulse 5s ease-in-out infinite;
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  @keyframes hero-tile-glow-pulse {
+    0%,
+    100% {
+      box-shadow: var(--tile-glow-rest);
+    }
+    50% {
+      box-shadow: 0 0 28px 4px rgba(240, 170, 90, 0.28);
+    }
+  }
+
+  /* animation-name, not animation-play-state: a *paused* animation's
+     own frozen value still wins the cascade over a plain box-shadow
+     declaration on the same element, so a static override here
+     wouldn't actually show. Overriding just the glow's name to none
+     (leaving hero-tile-in's name/timing alone, so its already-finished
+     forwards-fill is untouched) fully hands box-shadow back to normal
+     cascade rules, where the override below does take effect - and
+     the transition above animates the jump smoothly either way. */
+  .hero__tile.is-playing {
+    animation-name: hero-tile-in, none;
+    box-shadow: var(--tile-glow-active);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero__tile:hover,
+    .hero__tile:focus-visible {
+      animation-name: hero-tile-in, none;
+      box-shadow: var(--tile-glow-active);
+    }
   }
 
   /* Row 2's tile (layers) also reaches past its own column - not
@@ -521,7 +574,19 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     }
 
     .hero__tile {
+      box-shadow: var(--tile-glow-rest);
       transition: none;
+    }
+
+    /* The hover/tap handlers that bloom the glow never get attached
+       under reduced motion (the script above returns early), but
+       :hover itself still fires from a real mouse regardless - without
+       this, the glow would still brighten on hover even though the
+       clip it's supposed to be confirming never actually starts. */
+    .hero__tile:hover,
+    .hero__tile:focus-visible,
+    .hero__tile.is-playing {
+      box-shadow: var(--tile-glow-rest);
     }
   }
 
