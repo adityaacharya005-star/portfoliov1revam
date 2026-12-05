@@ -228,6 +228,7 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
         const onEntranceDone = (event: AnimationEvent) => {
           if (event.animationName !== 'hero-tile-in') return;
           tile.removeEventListener('animationend', onEntranceDone);
+          tile.classList.add('hero__tile--entered');
           playOnce();
         };
         tile.addEventListener('animationend', onEntranceDone);
@@ -503,7 +504,8 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     transform: scale(0.9);
     box-shadow: var(--tile-glow-rest);
     animation: hero-tile-in 700ms var(--ease-entrance) forwards, hero-tile-glow-pulse 5s ease-in-out infinite;
-    transition: box-shadow var(--duration-fast) var(--ease-standard);
+    transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+    z-index: 0;
   }
 
   @keyframes hero-tile-glow-pulse {
@@ -516,41 +518,49 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     }
   }
 
+  /* Locks the entrance's end state (opacity: 1, transform: scale(1)) in
+     as plain, un-animated values the instant hero-tile-in's own
+     animationend fires (added via JS, see the script above) - added
+     once and never removed. Needed before hover can grow the tile at
+     all: otherwise hero-tile-in stays in animation-name below forever,
+     and its own frozen scale(1) would keep beating any plain transform
+     override here, the same frozen-value cascade issue the glow bloom
+     ran into. Toggling hero-tile-in's name off and back on to dodge
+     that (the way the glow does for hero-tile-glow-pulse) isn't an
+     option here specifically: that would restart it, and for the
+     length of its own delay a restarted forwards-fill animation reverts
+     to this rule's un-animated opacity: 0 / scale(0.9) - the tile would
+     visibly vanish for a moment every time the mouse left. Locking it
+     in permanently like this sidesteps that entirely. */
+  .hero__tile--entered {
+    opacity: 1;
+    transform: scale(1);
+    animation-name: none, hero-tile-glow-pulse;
+  }
+
   /* animation-name, not animation-play-state: a *paused* animation's
      own frozen value still wins the cascade over a plain box-shadow
      declaration on the same element, so a static override here
-     wouldn't actually show. Overriding just the glow's name to none
-     (leaving hero-tile-in's name/timing alone, so its already-finished
-     forwards-fill is untouched) fully hands box-shadow back to normal
-     cascade rules, where the override below does take effect - and
-     the transition above animates the jump smoothly either way. */
+     wouldn't actually show. Both positions go to none here (not just
+     the glow's) since .hero__tile--entered above has already taken
+     hero-tile-in out of the picture for good - this just needs to agree
+     with that, never put it back. That hands both box-shadow and
+     transform back to plain cascade, where the overrides below take
+     effect, with the transition above animating the jump either way. */
   .hero__tile.is-playing {
-    animation-name: hero-tile-in, none;
+    animation-name: none, none;
     box-shadow: var(--tile-glow-active);
-  }
-
-  /* The zoom lives on the video, not the tile itself: scaling the tile
-     would collide with hero-tile-in's own (already-finished) transform
-     and risk the exact same frozen-value cascade issue as the box-shadow
-     above, plus it'd overlap neighbouring tiles/text. The video is
-     outside hero-tile-in's reach, cropped cleanly by the tile's own
-     overflow: hidden, and reads as the familiar "photo zooms in its
-     frame" hover affordance - plain visible feedback that something's
-     interactive, without a play icon. */
-  .hero__tile.is-playing .hero__tile-video {
-    transform: scale(1.06);
+    transform: scale(1.1);
+    z-index: 1;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .hero__tile:hover,
     .hero__tile:focus-visible {
-      animation-name: hero-tile-in, none;
+      animation-name: none, none;
       box-shadow: var(--tile-glow-active);
-    }
-
-    .hero__tile:hover .hero__tile-video,
-    .hero__tile:focus-visible .hero__tile-video {
-      transform: scale(1.06);
+      transform: scale(1.1);
+      z-index: 1;
     }
   }
 
@@ -616,8 +626,6 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
     object-fit: cover;
     border-radius: inherit;
     cursor: default;
-    transform: scale(1);
-    transition: transform var(--duration-fast) var(--ease-standard);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -634,25 +642,18 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       transition: none;
     }
 
-    /* The hover/tap handlers that bloom the glow never get attached
-       under reduced motion (the script above returns early), but
-       :hover itself still fires from a real mouse regardless - without
-       this, the glow would still brighten on hover even though the
-       clip it's supposed to be confirming never actually starts. */
+    /* The hover/tap handlers that bloom the glow and grow the tile
+       never get attached under reduced motion (the script above returns
+       early, so .hero__tile--entered is never added either), but :hover
+       itself still fires from a real mouse regardless - without this,
+       the glow would still brighten and the tile would still grow on
+       hover even though the clip it's supposed to be confirming never
+       actually starts. */
     .hero__tile:hover,
     .hero__tile:focus-visible,
     .hero__tile.is-playing {
       box-shadow: var(--tile-glow-rest);
-    }
-
-    .hero__tile-video {
-      transition: none;
-    }
-
-    .hero__tile:hover .hero__tile-video,
-    .hero__tile:focus-visible .hero__tile-video,
-    .hero__tile.is-playing .hero__tile-video {
-      transform: scale(1);
+      transform: none;
     }
   }
 
