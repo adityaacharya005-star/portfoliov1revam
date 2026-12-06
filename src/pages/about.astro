@@ -207,12 +207,15 @@ const mementos = [
             height={270}
             class="about__photo about__photo--wide"
           />
+          <span class="about__photo-caption">the real boss</span>
         </button>
         <button type="button" class="about__photo-frame about__photo-frame--back" aria-label="Bring this outdoor photo of Aditya to the front of the stack">
           <Image src={portraitTwo} alt="Aditya Acharya outdoors" width={240} height={396} class="about__photo" />
+          <span class="about__photo-caption">golden hour</span>
         </button>
         <button type="button" class="about__photo-frame about__photo-frame--front" aria-label="Bring this portrait of Aditya to the front of the stack">
           <Image src={portrait} alt="Aditya Acharya" width={360} height={420} class="about__photo" />
+          <span class="about__photo-caption">the serious one</span>
         </button>
         <button type="button" class="about__photo-frame about__photo-frame--football" aria-label="Bring the photo of Aditya playing football to the front of the stack">
           <Image
@@ -222,6 +225,7 @@ const mementos = [
             height={320}
             class="about__photo"
           />
+          <span class="about__photo-caption">matchday</span>
         </button>
       </div>
     </div>
@@ -447,7 +451,7 @@ const mementos = [
     position: relative;
     flex-shrink: 0;
     width: 500px;
-    height: 330px;
+    height: 340px;
   }
 
   /* Framed like a printed photo (white border, soft shadow) rather
@@ -468,7 +472,10 @@ const mementos = [
     cursor: pointer;
     font: inherit;
     color: inherit;
-    padding: var(--space-2) var(--space-2) var(--space-4);
+    /* A real polaroid's thick bottom border, thicker than before
+       (var(--space-5), not var(--space-4)) - it's where its caption
+       now lives. */
+    padding: var(--space-2) var(--space-2) var(--space-5);
     background: var(--color-bg);
     outline: 1px solid var(--color-border);
     box-shadow: 0 14px 26px rgba(0, 0, 0, 0.18);
@@ -578,6 +585,42 @@ const mementos = [
 
   @media (prefers-reduced-motion: reduce) {
     .about__photo-frame {
+      transition: none;
+    }
+  }
+
+  /* Lives in the frame's own thick bottom border, like a note
+     actually written on a polaroid, instead of a floating tooltip
+     bolted on top of it. Italic serif rather than a dedicated script
+     font - the site already has no handwritten typeface loaded, and
+     one pulled in for four words would read as a costume, not a
+     voice. Hidden until the print is hovered, focused or picked, same
+     as the lift itself, so the border stays plain at rest. */
+  .about__photo-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--space-1);
+    text-align: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-micro);
+    color: var(--color-muted);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .about__photo-frame:hover .about__photo-caption,
+  .about__photo-frame:focus-visible .about__photo-caption,
+  .about__photo-frame.is-picked .about__photo-caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about__photo-caption {
       transition: none;
     }
   }
@@ -1308,7 +1351,7 @@ const mementos = [
       align-self: flex-start;
       margin-top: var(--space-4);
       width: 300px;
-      height: 200px;
+      height: 210px;
     }
 
     .about__photo-frame--front {
