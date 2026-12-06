@@ -198,8 +198,8 @@ const mementos = [
   <section class="wrapper about">
     <div class="about__intro">
       <h1 class="about__heading">About me</h1>
-      <div class="about__photos">
-        <div class="about__photo-frame about__photo-frame--extra">
+      <div class="about__photos" data-photo-stack>
+        <button type="button" class="about__photo-frame about__photo-frame--extra" aria-label="Bring the photo of Aditya and a dog to the front of the stack">
           <Image
             src={portraitThree}
             alt="Aditya Acharya lying in the grass with a dog resting its head in his hand"
@@ -207,14 +207,14 @@ const mementos = [
             height={270}
             class="about__photo about__photo--wide"
           />
-        </div>
-        <div class="about__photo-frame about__photo-frame--back">
+        </button>
+        <button type="button" class="about__photo-frame about__photo-frame--back" aria-label="Bring this outdoor photo of Aditya to the front of the stack">
           <Image src={portraitTwo} alt="Aditya Acharya outdoors" width={240} height={396} class="about__photo" />
-        </div>
-        <div class="about__photo-frame about__photo-frame--front">
+        </button>
+        <button type="button" class="about__photo-frame about__photo-frame--front" aria-label="Bring this portrait of Aditya to the front of the stack">
           <Image src={portrait} alt="Aditya Acharya" width={280} height={420} class="about__photo" />
-        </div>
-        <div class="about__photo-frame about__photo-frame--football">
+        </button>
+        <button type="button" class="about__photo-frame about__photo-frame--football" aria-label="Bring the photo of Aditya playing football to the front of the stack">
           <Image
             src={portraitFour}
             alt="Aditya Acharya celebrating on a football pitch at night"
@@ -222,7 +222,7 @@ const mementos = [
             height={320}
             class="about__photo"
           />
-        </div>
+        </button>
       </div>
     </div>
 
@@ -382,6 +382,31 @@ const mementos = [
       );
       observer.observe(quote);
     }
+
+    // Click (or Enter/Space, these are real buttons) brings a print to
+    // the front of the stack and keeps it there - not just the hover
+    // lift's transient preview. Mirrors handling an actual pile of
+    // photos: touching one slides it to the top, and it stays on top
+    // until another one is picked. The counter starts above every
+    // frame's own base z-index (1-4) so the first click always wins.
+    const stack = document.querySelector<HTMLElement>('[data-photo-stack]');
+    if (stack) {
+      let topZ = 10;
+      stack.querySelectorAll<HTMLButtonElement>('.about__photo-frame').forEach((frame) => {
+        frame.addEventListener('click', () => {
+          topZ += 1;
+          frame.style.zIndex = String(topZ);
+          frame.classList.remove('is-picked');
+          // Restart the lift animation even on back-to-back clicks of
+          // the same frame - without this, re-adding a class the
+          // element already has is a no-op and the second click's
+          // feedback would never play.
+          void frame.offsetWidth;
+          frame.classList.add('is-picked');
+          window.setTimeout(() => frame.classList.remove('is-picked'), 220);
+        });
+      });
+    }
   });
 </script>
 
@@ -430,9 +455,19 @@ const mementos = [
      not a cropped headshot. The shadow is what sells the stack - it's
      what separates the back print from the page, and the front print
      from the one behind it. */
+  /* A real <button>, not a div - clicking one is how you bring it to
+     the front of the stack (see the script below), so it needs to be
+     keyboard-reachable and announce itself. Browser button chrome
+     reset back to plain so it still reads as a framed photo, not a
+     control. */
   .about__photo-frame {
     position: absolute;
     overflow: hidden;
+    border: none;
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
     padding: var(--space-2) var(--space-2) var(--space-4);
     background: var(--color-bg);
     outline: 1px solid var(--color-border);
@@ -481,27 +516,43 @@ const mementos = [
     transform: rotate(9deg);
   }
 
-  /* Whichever print the pointer is over lifts above the rest - the
-     same "bring to front" a real pile of photos gives when you touch
-     one. */
-  .about__photo-frame:hover {
-    z-index: 5;
+  /* Whichever print the pointer (or keyboard focus) is over lifts
+     above the rest - the same "bring to front" a real pile of photos
+     gives when you touch one. .is-picked plays the same lift as a
+     one-shot bounce right after a click, toggled by the script below;
+     the click's own z-index reorder (set inline, so it persists once
+     this class is gone) is what actually keeps it on top afterwards. */
+  .about__photo-frame:hover,
+  .about__photo-frame:focus-visible,
+  .about__photo-frame.is-picked {
+    /* Comfortably above anything the click handler's counter can
+       reach (it starts at 10 and climbs by one per click) - a hover
+       preview should always win over whatever was last picked. */
+    z-index: 1000;
     box-shadow: 0 20px 34px rgba(0, 0, 0, 0.26);
   }
 
-  .about__photo-frame--back:hover {
+  .about__photo-frame--back:hover,
+  .about__photo-frame--back:focus-visible,
+  .about__photo-frame--back.is-picked {
     transform: rotate(6deg) scale(1.03) translateY(-4px);
   }
 
-  .about__photo-frame--front:hover {
+  .about__photo-frame--front:hover,
+  .about__photo-frame--front:focus-visible,
+  .about__photo-frame--front.is-picked {
     transform: rotate(-4deg) scale(1.03) translateY(-4px);
   }
 
-  .about__photo-frame--extra:hover {
+  .about__photo-frame--extra:hover,
+  .about__photo-frame--extra:focus-visible,
+  .about__photo-frame--extra.is-picked {
     transform: rotate(-5deg) scale(1.03) translateY(-4px);
   }
 
-  .about__photo-frame--football:hover {
+  .about__photo-frame--football:hover,
+  .about__photo-frame--football:focus-visible,
+  .about__photo-frame--football.is-picked {
     transform: rotate(9deg) scale(1.03) translateY(-4px);
   }
 
