@@ -135,34 +135,40 @@ const contacts = [
 // reduced motion) and reveals a short personal line on hover/focus -
 // the one place on this page that asks for a pointer rather than
 // just rewarding one.
+// Clustered into the box's upper-middle two-thirds (not spread corner
+// to corner across the full box) and sized up from the original pass -
+// at 128-156px spread across a 525px-tall box the four objects read as
+// mostly-empty air with four small icons lost in it, especially past
+// 960px where the column is wide. Tighter positions plus larger images
+// close that gap without turning this into a grid.
 const mementos = [
   {
     id: 'walkman',
     img: walkmanImg,
     alt: 'A cassette Walkman with headphones',
     message: 'One button, no screen. That kind of restraint is still what I aim for in an interface.',
-    top: '2%',
-    left: '4%',
+    top: '6%',
+    left: '10%',
     rotate: -7,
-    width: 128,
+    width: 168,
   },
   {
     id: 'games',
     img: gamesImg,
     alt: 'Skyrim, Red Dead Redemption and Need for Speed game cases',
     message: 'Skyrim, Red Dead Redemption, Need for Speed. I learned to let people explore before handing them a task.',
-    top: '20%',
-    left: '46%',
+    top: '16%',
+    left: '48%',
     rotate: 6,
-    width: 156,
+    width: 198,
   },
   {
     id: 'movies',
     img: moviesImg,
     alt: 'Se7en, Dune: Part Two, Prisoners and Ra.One DVD cases',
     message: 'Se7en, Dune: Part Two, Prisoners, Ra.One. The way these move taught me to sequence a flow.',
-    top: '62%',
-    left: '2%',
+    top: '48%',
+    left: '8%',
     rotate: 5,
     // Measured against the walkman/games art, not eyeballed: each PNG
     // has its own amount of transparent padding around the actual
@@ -171,17 +177,17 @@ const mementos = [
     // solid pixel bounding boxes (alpha > ~47%) render at roughly the
     // same physical width, which the walkman/games pair already did
     // by coincidence and the DVD stack/boots didn't.
-    width: 156,
+    width: 198,
   },
   {
     id: 'football',
     img: footballImg,
     alt: 'A pair of football boots',
     message: 'Reading a formation mid-game and mapping a user flow use the same muscle. I notice the pattern before the detail.',
-    top: '66%',
-    left: '50%',
+    top: '54%',
+    left: '46%',
     rotate: -6,
-    width: 152,
+    width: 192,
   },
 ];
 ---
@@ -938,7 +944,7 @@ const mementos = [
      spacing to cover. */
   .about__mementos {
     position: relative;
-    height: 525px;
+    height: 460px;
     margin-top: var(--space-6);
   }
 
@@ -1114,8 +1120,13 @@ const mementos = [
   /* No room for a scattered collage once the column goes full-width
      under a long Bio/Skills column above it - a plain wrapping row of
      the same objects, same hover tooltip, keeps the content instead of
-     dropping it. */
-  @media (max-width: 700px) {
+     dropping it. Matches .about__columns' own collapse breakpoint
+     (960px), not a narrower one of its own: at anything between the
+     old 700px cutoff and 960px the column is already full-width, so the
+     scattered absolute positions - sized for a ~450px sidebar - spread
+     across the whole page width instead, with far more dead air between
+     them than the two-column layout ever shows. */
+  @media (max-width: 960px) {
     .about__mementos {
       height: auto;
       display: flex;
