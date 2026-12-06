@@ -472,8 +472,12 @@ const mementos = [
     background: var(--color-bg);
     outline: 1px solid var(--color-border);
     box-shadow: 0 14px 26px rgba(0, 0, 0, 0.18);
-    transition: transform var(--duration-fast) var(--ease-standard),
-      box-shadow var(--duration-fast) var(--ease-standard);
+    /* --ease-entrance, not --ease-standard: its heavier deceleration
+       reads as a smoother, more deliberate lift than the linear-ish
+       standard ease, and 320ms gives it room to actually settle
+       instead of snapping. */
+    transition: transform 320ms var(--ease-entrance),
+      box-shadow 320ms var(--ease-entrance);
   }
 
   .about__photo-frame--back {
@@ -529,31 +533,31 @@ const mementos = [
        reach (it starts at 10 and climbs by one per click) - a hover
        preview should always win over whatever was last picked. */
     z-index: 1000;
-    box-shadow: 0 20px 34px rgba(0, 0, 0, 0.26);
+    box-shadow: 0 28px 46px rgba(0, 0, 0, 0.3);
   }
 
   .about__photo-frame--back:hover,
   .about__photo-frame--back:focus-visible,
   .about__photo-frame--back.is-picked {
-    transform: rotate(6deg) scale(1.03) translateY(-4px);
+    transform: rotate(6deg) scale(1.06) translateY(-8px);
   }
 
   .about__photo-frame--front:hover,
   .about__photo-frame--front:focus-visible,
   .about__photo-frame--front.is-picked {
-    transform: rotate(-4deg) scale(1.03) translateY(-4px);
+    transform: rotate(-4deg) scale(1.06) translateY(-8px);
   }
 
   .about__photo-frame--extra:hover,
   .about__photo-frame--extra:focus-visible,
   .about__photo-frame--extra.is-picked {
-    transform: rotate(-5deg) scale(1.03) translateY(-4px);
+    transform: rotate(-5deg) scale(1.06) translateY(-8px);
   }
 
   .about__photo-frame--football:hover,
   .about__photo-frame--football:focus-visible,
   .about__photo-frame--football.is-picked {
-    transform: rotate(9deg) scale(1.03) translateY(-4px);
+    transform: rotate(9deg) scale(1.06) translateY(-8px);
   }
 
   .about__photo {
