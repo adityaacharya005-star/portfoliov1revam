@@ -967,6 +967,36 @@ const heroCells = heroRows.flatMap((row, i) => [withDelay(row.left, 'left', i), 
       margin-right: 0;
       width: min(220px, 60%);
     }
+
+    /* No side gutter to slide into here (tiles run ~115-120px wide,
+       stacked single-column edge to edge with their own text) - the
+       caption lives inside the tile's own frame instead, as a scrim'd
+       band along the bottom, synced to the same .is-playing class the
+       tap-to-play toggle already drives. Covers part of the clip while
+       it's showing, which is the real trade-off of fitting this into a
+       frame this small - accepted since it only appears on a deliberate
+       tap, same as everywhere else this caption shows up. */
+    .hero__tile-caption {
+      display: block;
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: var(--space-2) var(--space-3);
+      background: linear-gradient(to top, rgba(10, 8, 6, 0.8), rgba(10, 8, 6, 0.35) 75%, transparent);
+      border-radius: 0 0 var(--radius-media) var(--radius-media);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 220ms var(--ease-standard), transform 220ms var(--ease-entrance);
+    }
+
+    .hero__tile.is-playing .hero__tile-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @media (max-width: 480px) {
