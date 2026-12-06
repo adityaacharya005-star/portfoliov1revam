@@ -198,20 +198,20 @@ const mementos = [
     <div class="about__intro">
       <h1 class="about__heading">About me</h1>
       <div class="about__photos">
+        <div class="about__photo-frame about__photo-frame--extra">
+          <Image
+            src={portraitThree}
+            alt="Aditya Acharya lying in the grass with a dog resting its head in his hand"
+            width={480}
+            height={270}
+            class="about__photo about__photo--wide"
+          />
+        </div>
         <div class="about__photo-frame about__photo-frame--back">
           <Image src={portraitTwo} alt="Aditya Acharya outdoors" width={240} height={396} class="about__photo" />
         </div>
         <div class="about__photo-frame about__photo-frame--front">
           <Image src={portrait} alt="Aditya Acharya" width={280} height={420} class="about__photo" />
-        </div>
-        <div class="about__photo-frame about__photo-frame--extra">
-          <Image
-            src={portraitThree}
-            alt="Aditya Acharya lying in the grass with a dog resting its head in his hand"
-            width={280}
-            height={158}
-            class="about__photo about__photo--wide"
-          />
         </div>
       </div>
     </div>
@@ -405,12 +405,14 @@ const mementos = [
 
   /* Three real photos, not the header's illustrated avatar - a small
      fanned stack like kept prints tossed one over the other. Sized to
-     hold all three frames at their offsets without any one clipping. */
+     hold all three frames at their offsets without any one clipping -
+     wider than tall, since the back-most (landscape) print is allowed
+     to run wider than the two portraits stacked in front of it. */
   .about__photos {
     position: relative;
     flex-shrink: 0;
-    width: 270px;
-    height: 280px;
+    width: 500px;
+    height: 290px;
   }
 
   /* Framed like a printed photo (white border, soft shadow) rather
@@ -432,28 +434,29 @@ const mementos = [
   .about__photo-frame--back {
     top: 0;
     left: 0;
-    z-index: 1;
+    z-index: 2;
     transform: rotate(6deg);
   }
 
   .about__photo-frame--front {
     top: 26px;
     left: 34px;
-    z-index: 2;
+    z-index: 3;
     transform: rotate(-4deg);
   }
 
-  /* The newest print, tossed on top of the other two rather than
-     slotted in behind them - a landscape snapshot (him and a dog,
-     shot wide) reads as its own kind of photo next to the two
-     portrait headshots, so it gets its own aspect ratio instead of
-     being cropped to match them. Peeks out past the front portrait's
-     corner, same "fanned pile" logic as the other two. */
+  /* The oldest print in the pile, furthest back - a landscape
+     snapshot (him and a dog, shot wide) sized to match the other two
+     photos' own 220px height rather than shrunk down, so its width
+     runs well past them (it's allowed to: the container is sized for
+     it). Positioned so the two portraits sit on top of its left side
+     (his face there is already covered by the portraits) and the dog
+     itself peeks out from behind, to the right of the stack. */
   .about__photo-frame--extra {
-    top: 150px;
-    left: 110px;
-    z-index: 3;
-    transform: rotate(11deg);
+    top: 33px;
+    left: 93px;
+    z-index: 1;
+    transform: rotate(-5deg);
   }
 
   /* Whichever print the pointer is over lifts above the other two -
@@ -473,7 +476,7 @@ const mementos = [
   }
 
   .about__photo-frame--extra:hover {
-    transform: rotate(11deg) scale(1.03) translateY(-4px);
+    transform: rotate(-5deg) scale(1.03) translateY(-4px);
   }
 
   .about__photo {
@@ -485,10 +488,11 @@ const mementos = [
 
   /* The dog photo keeps its own wide shape instead of being forced
      into the portraits' tall 160x220 crop - cropping it that narrow
-     would cost either his face or the dog's. */
+     would cost either his face or the dog's. Same 220px height as the
+     other two, width left to run wide at its own aspect ratio. */
   .about__photo--wide {
-    width: 140px;
-    height: 79px;
+    width: 391px;
+    height: 220px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1214,9 +1218,36 @@ const mementos = [
       align-items: flex-start;
     }
 
+    /* The desktop stack (500x290, the dog print's own width left
+       uncropped at 391px) doesn't fit this viewport - scaled down
+       here (roughly 0.58x) rather than cropped, so the dog photo
+       keeps the same proportions and the same "peeking out behind
+       the two portraits" composition, just smaller. */
     .about__photos {
       align-self: flex-start;
       margin-top: var(--space-4);
+      width: 300px;
+      height: 175px;
+    }
+
+    .about__photo-frame--front {
+      top: 15px;
+      left: 20px;
+    }
+
+    .about__photo-frame--extra {
+      top: 19px;
+      left: 54px;
+    }
+
+    .about__photo {
+      width: 93px;
+      height: 128px;
+    }
+
+    .about__photo--wide {
+      width: 227px;
+      height: 128px;
     }
 
     .about__heading {
