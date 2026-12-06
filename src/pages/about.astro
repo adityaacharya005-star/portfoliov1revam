@@ -5,9 +5,9 @@ import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
 import portrait from '../assets/images/portrait-face.png';
-import portraitTwo from '../assets/images/portrait-2.jpg';
+import portraitTwo from '../assets/images/portrait-city.jpg';
 import portraitThree from '../assets/images/portrait-3.webp';
-import portraitFour from '../assets/images/portrait-city.jpg';
+import portraitFour from '../assets/images/portrait-4.jpg';
 import walkmanImg from '../assets/images/about/mementos/walkman.png';
 import gamesImg from '../assets/images/about/mementos/games.png';
 import moviesImg from '../assets/images/about/mementos/movies.png';
@@ -209,23 +209,29 @@ const mementos = [
           />
           <span class="about__photo-caption">the real boss</span>
         </button>
-        <button type="button" class="about__photo-frame about__photo-frame--back" aria-label="Bring this outdoor photo of Aditya to the front of the stack">
-          <Image src={portraitTwo} alt="Aditya Acharya outdoors" width={240} height={396} class="about__photo" />
-          <span class="about__photo-caption">golden hour</span>
-        </button>
-        <button type="button" class="about__photo-frame about__photo-frame--front" aria-label="Bring this portrait of Aditya to the front of the stack">
-          <Image src={portrait} alt="Aditya Acharya" width={360} height={420} class="about__photo" />
-          <span class="about__photo-caption">the serious one</span>
-        </button>
-        <button type="button" class="about__photo-frame about__photo-frame--football" aria-label="Bring the photo of Aditya looking out over the city at night to the front of the stack">
+        <button type="button" class="about__photo-frame about__photo-frame--back" aria-label="Bring the photo of Aditya looking out over the city at night to the front of the stack">
           <Image
-            src={portraitFour}
+            src={portraitTwo}
             alt="Aditya Acharya looking out over a city skyline at night from a balcony"
             width={293}
             height={390}
             class="about__photo"
           />
           <span class="about__photo-caption">late night view</span>
+        </button>
+        <button type="button" class="about__photo-frame about__photo-frame--front" aria-label="Bring this portrait of Aditya to the front of the stack">
+          <Image src={portrait} alt="Aditya Acharya" width={360} height={420} class="about__photo" />
+          <span class="about__photo-caption">the serious one</span>
+        </button>
+        <button type="button" class="about__photo-frame about__photo-frame--football" aria-label="Bring the photo of Aditya celebrating on a football pitch to the front of the stack">
+          <Image
+            src={portraitFour}
+            alt="Aditya Acharya celebrating on a football pitch at night"
+            width={320}
+            height={320}
+            class="about__photo"
+          />
+          <span class="about__photo-caption">matchday</span>
         </button>
       </div>
     </div>
