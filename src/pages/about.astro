@@ -6,6 +6,7 @@ import { site } from '../data/site';
 import { squigglePath } from '../lib/squiggle';
 import portrait from '../assets/images/portrait.jpg';
 import portraitTwo from '../assets/images/portrait-2.jpg';
+import portraitThree from '../assets/images/portrait-3.webp';
 import walkmanImg from '../assets/images/about/mementos/walkman.png';
 import gamesImg from '../assets/images/about/mementos/games.png';
 import moviesImg from '../assets/images/about/mementos/movies.png';
@@ -203,6 +204,15 @@ const mementos = [
         <div class="about__photo-frame about__photo-frame--front">
           <Image src={portrait} alt="Aditya Acharya" width={280} height={420} class="about__photo" />
         </div>
+        <div class="about__photo-frame about__photo-frame--extra">
+          <Image
+            src={portraitThree}
+            alt="Aditya Acharya lying in the grass with a dog resting its head in his hand"
+            width={280}
+            height={158}
+            class="about__photo about__photo--wide"
+          />
+        </div>
       </div>
     </div>
 
@@ -393,15 +403,14 @@ const mementos = [
     line-height: var(--leading-tight);
   }
 
-  /* Two real photos, not the header's illustrated avatar - a small
-     fanned stack like two kept prints tossed one over the other.
-     Sized to hold both frames at their offsets without either one
-     clipping. */
+  /* Three real photos, not the header's illustrated avatar - a small
+     fanned stack like kept prints tossed one over the other. Sized to
+     hold all three frames at their offsets without any one clipping. */
   .about__photos {
     position: relative;
     flex-shrink: 0;
-    width: 210px;
-    height: 266px;
+    width: 270px;
+    height: 280px;
   }
 
   /* Framed like a printed photo (white border, soft shadow) rather
@@ -434,11 +443,24 @@ const mementos = [
     transform: rotate(-4deg);
   }
 
-  /* Whichever print the pointer is over lifts above the other one -
+  /* The newest print, tossed on top of the other two rather than
+     slotted in behind them - a landscape snapshot (him and a dog,
+     shot wide) reads as its own kind of photo next to the two
+     portrait headshots, so it gets its own aspect ratio instead of
+     being cropped to match them. Peeks out past the front portrait's
+     corner, same "fanned pile" logic as the other two. */
+  .about__photo-frame--extra {
+    top: 150px;
+    left: 110px;
+    z-index: 3;
+    transform: rotate(11deg);
+  }
+
+  /* Whichever print the pointer is over lifts above the other two -
      the same "bring to front" a real pile of photos gives when you
      touch one. */
   .about__photo-frame:hover {
-    z-index: 3;
+    z-index: 4;
     box-shadow: 0 20px 34px rgba(0, 0, 0, 0.26);
   }
 
@@ -450,11 +472,23 @@ const mementos = [
     transform: rotate(-4deg) scale(1.03) translateY(-4px);
   }
 
+  .about__photo-frame--extra:hover {
+    transform: rotate(11deg) scale(1.03) translateY(-4px);
+  }
+
   .about__photo {
     display: block;
     width: 160px;
     height: 220px;
     object-fit: cover;
+  }
+
+  /* The dog photo keeps its own wide shape instead of being forced
+     into the portraits' tall 160x220 crop - cropping it that narrow
+     would cost either his face or the dog's. */
+  .about__photo--wide {
+    width: 140px;
+    height: 79px;
   }
 
   @media (prefers-reduced-motion: reduce) {
