@@ -7,6 +7,7 @@ import { squigglePath } from '../lib/squiggle';
 import portrait from '../assets/images/portrait.jpg';
 import portraitTwo from '../assets/images/portrait-2.jpg';
 import portraitThree from '../assets/images/portrait-3.webp';
+import portraitFour from '../assets/images/portrait-4.jpg';
 import walkmanImg from '../assets/images/about/mementos/walkman.png';
 import gamesImg from '../assets/images/about/mementos/games.png';
 import moviesImg from '../assets/images/about/mementos/movies.png';
@@ -213,6 +214,15 @@ const mementos = [
         <div class="about__photo-frame about__photo-frame--front">
           <Image src={portrait} alt="Aditya Acharya" width={280} height={420} class="about__photo" />
         </div>
+        <div class="about__photo-frame about__photo-frame--football">
+          <Image
+            src={portraitFour}
+            alt="Aditya Acharya celebrating on a football pitch at night"
+            width={320}
+            height={320}
+            class="about__photo"
+          />
+        </div>
       </div>
     </div>
 
@@ -403,16 +413,16 @@ const mementos = [
     line-height: var(--leading-tight);
   }
 
-  /* Three real photos, not the header's illustrated avatar - a small
+  /* Four real photos, not the header's illustrated avatar - a small
      fanned stack like kept prints tossed one over the other. Sized to
-     hold all three frames at their offsets without any one clipping -
+     hold all four frames at their offsets without any one clipping -
      wider than tall, since the back-most (landscape) print is allowed
-     to run wider than the two portraits stacked in front of it. */
+     to run wider than the portraits stacked in front of it. */
   .about__photos {
     position: relative;
     flex-shrink: 0;
     width: 500px;
-    height: 290px;
+    height: 330px;
   }
 
   /* Framed like a printed photo (white border, soft shadow) rather
@@ -459,11 +469,23 @@ const mementos = [
     transform: rotate(-5deg);
   }
 
-  /* Whichever print the pointer is over lifts above the other two -
-     the same "bring to front" a real pile of photos gives when you
-     touch one. */
-  .about__photo-frame:hover {
+  /* The newest print, tossed on top of the other three - a football
+     pitch candid, same 160x220 crop as the two portraits so it reads
+     as the same kind of kept photo rather than a fourth format. Set
+     low and to the right, over the dog photo's own visible slice
+     rather than re-covering either portrait. */
+  .about__photo-frame--football {
+    top: 70px;
+    left: 280px;
     z-index: 4;
+    transform: rotate(9deg);
+  }
+
+  /* Whichever print the pointer is over lifts above the rest - the
+     same "bring to front" a real pile of photos gives when you touch
+     one. */
+  .about__photo-frame:hover {
+    z-index: 5;
     box-shadow: 0 20px 34px rgba(0, 0, 0, 0.26);
   }
 
@@ -477,6 +499,10 @@ const mementos = [
 
   .about__photo-frame--extra:hover {
     transform: rotate(-5deg) scale(1.03) translateY(-4px);
+  }
+
+  .about__photo-frame--football:hover {
+    transform: rotate(9deg) scale(1.03) translateY(-4px);
   }
 
   .about__photo {
@@ -1227,7 +1253,7 @@ const mementos = [
       align-self: flex-start;
       margin-top: var(--space-4);
       width: 300px;
-      height: 175px;
+      height: 200px;
     }
 
     .about__photo-frame--front {
@@ -1238,6 +1264,11 @@ const mementos = [
     .about__photo-frame--extra {
       top: 19px;
       left: 54px;
+    }
+
+    .about__photo-frame--football {
+      top: 42px;
+      left: 168px;
     }
 
     .about__photo {
