@@ -217,7 +217,7 @@ const mementos = [
             height={390}
             class="about__photo"
           />
-          <span class="about__photo-caption">late night view</span>
+          <span class="about__photo-caption">still up</span>
         </button>
         <button type="button" class="about__photo-frame about__photo-frame--front" aria-label="Bring this portrait of Aditya to the front of the stack">
           <Image src={portrait} alt="Aditya Acharya" width={360} height={420} class="about__photo" />
@@ -231,7 +231,7 @@ const mementos = [
             height={320}
             class="about__photo"
           />
-          <span class="about__photo-caption">matchday</span>
+          <span class="about__photo-caption">number 17</span>
         </button>
       </div>
     </div>
@@ -597,21 +597,25 @@ const mementos = [
 
   /* Lives in the frame's own thick bottom border, like a note
      actually written on a polaroid, instead of a floating tooltip
-     bolted on top of it. Italic serif rather than a dedicated script
-     font - the site already has no handwritten typeface loaded, and
-     one pulled in for four words would read as a costume, not a
-     voice. Hidden until the print is hovered, focused or picked, same
-     as the lift itself, so the border stays plain at rest. */
+     bolted on top of it. The site's own sans, not the serif - an
+     italic serif at caption size read as a costume reaching for
+     "handwritten" rather than an actual voice, and sat too close in
+     color to the border to read easily. Plain weight, a size up
+     (--text-caption, not --text-micro) and a notch darker than
+     --color-muted fix the legibility half of that; dropping the
+     italic and the serif fixes the rest. Hidden until the print is
+     hovered, focused or picked, same as the lift itself, so the
+     border stays plain at rest. */
   .about__photo-caption {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: var(--space-1);
+    bottom: var(--space-2);
     text-align: center;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--text-micro);
-    color: var(--color-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    letter-spacing: 0.01em;
+    color: color-mix(in srgb, var(--color-text) 70%, var(--color-muted));
     opacity: 0;
     transform: translateY(4px);
     transition: opacity var(--duration-fast) var(--ease-standard),
