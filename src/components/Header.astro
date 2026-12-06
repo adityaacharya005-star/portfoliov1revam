@@ -76,7 +76,13 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       <a href={site.resumeUrl} target="_blank" rel="noopener noreferrer" class="header__resume">
         <span class="header__resume-text">
           Resume
-          <svg class="header__nav-underline" viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true"><path d={squigglePath('resume-underline')} /></svg>
+          {/* 'resume-underline' hashed to the top of squigglePath's own
+              0.5-1.1 amplitude range (1.03, against 0.52-0.81 for the
+              three nav links beside it) - visibly saggier than its
+              siblings for no reason tied to Resume itself, just an
+              unlucky seed. 'resume' lands at 0.55, matching Work's own
+              amplitude and sign. */}
+          <svg class="header__nav-underline" viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true"><path d={squigglePath('resume')} /></svg>
         </span>
         <svg class="header__resume-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
       </a>
