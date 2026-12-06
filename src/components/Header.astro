@@ -379,9 +379,13 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
   /* .header__nav-underline's bottom:9px offset is tuned for the other
      nav links' own padded box (padding-bottom:16px on the <a> itself);
      this span carries none of that padding, so the same offset would
-     land inside the text instead of under it. */
+     land inside the text instead of under it. -7px (not the previous
+     -3px) is what actually lines it up: measured against the other
+     three links' own underline position (not just eyeballed), since
+     the text itself already sits at the exact same height across all
+     four - only the underline's own offset was off, by 4px. */
   .header__resume-text .header__nav-underline {
-    bottom: -3px;
+    bottom: -7px;
   }
 
   .header__resume-arrow {
