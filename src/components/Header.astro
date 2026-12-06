@@ -40,6 +40,18 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
         <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="3" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
       </filter>
+      <!-- A calmer variant of sketch-wobble-small, for the nav underline
+           only: half the base frequency and one octave instead of two
+           (numOctaves adds a layer of finer, higher-frequency noise on
+           top of the broad wave - that's what was reading as a shaky
+           pencil line rather than a confident pen stroke at nav size),
+           plus a smaller displacement scale. Scoped to its own filter
+           rather than tuning sketch-wobble-small itself, which also
+           drives the work-card and case-study squiggles elsewhere. -->
+      <filter id="sketch-wobble-nav" x="-10" y="-14" width="44" height="38" filterUnits="userSpaceOnUse">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="1" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
     </defs>
   </svg>
 
@@ -103,6 +115,16 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
   // get the same "run again per page" behavior on a normally-bundled
   // script).
   document.addEventListener('astro:page-load', () => {
+    // Each nav underline draws itself in left-to-right on hover/focus
+    // (stroke-dashoffset, see the CSS) rather than just scaling up -
+    // getTotalLength() needs the path actually laid out first, and the
+    // exact length differs slightly per link since each one's squiggle
+    // has its own random wobble.
+    document.querySelectorAll<SVGPathElement>('.header__nav-underline path').forEach((path) => {
+      const length = path.getTotalLength();
+      path.style.setProperty('--underline-len', `${length}`);
+    });
+
     const header = document.querySelector<HTMLElement>('[data-header].header--hide-on-scroll');
 
     // `window` survives a view-transition navigation (unlike a real
@@ -298,24 +320,39 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     pointer-events: none;
   }
 
+  /* A left-to-right pen stroke instead of a flat scaleX reveal - reads
+     as the line actually being drawn, not a bar resizing. --underline-
+     len is set once per path by the script below (each squiggle's
+     actual rendered length, via getTotalLength() - they vary slightly
+     with each word's own random wobble) with a safe fallback so the
+     line still starts fully hidden even if that script hasn't run yet.
+     Heavier stroke (2.2, up from 1.6) and the calmer sketch-wobble-nav
+     filter above read as a confident pen line instead of a shaky
+     pencil one. */
   .header__nav-underline path {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.6;
+    stroke-width: 2.2;
     stroke-linecap: round;
-    filter: url(#sketch-wobble-small);
+    filter: url(#sketch-wobble-nav);
     opacity: 0;
-    transform: scaleX(0.9);
-    transform-origin: left center;
+    stroke-dasharray: var(--underline-len, 24);
+    stroke-dashoffset: var(--underline-len, 24);
+    /* --ease-entrance, not --ease-standard: --ease-entrance's own
+       deceleration is so front-loaded that the stroke read as nearly
+       fully drawn within the first ~40ms, with the remaining 380ms
+       spent on an imperceptible tail - defeating the point of a draw
+       reveal. --ease-standard spreads the reveal evenly enough across
+       the full 420ms to actually read as a line being drawn. */
     transition: opacity var(--duration-fast) var(--ease-standard),
-      transform 260ms var(--ease-entrance);
+      stroke-dashoffset 420ms var(--ease-standard);
   }
 
   .header__nav a:hover .header__nav-underline path,
   .header__nav a:focus-visible .header__nav-underline path,
   .header__nav a.is-active .header__nav-underline path {
     opacity: 0.85;
-    transform: scaleX(1);
+    stroke-dashoffset: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
